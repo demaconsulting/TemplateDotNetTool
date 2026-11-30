@@ -164,17 +164,6 @@ function Get-AllYamlFiles {
             Sort-Object -Unique)
 }
 
-# Normalizes the given YAML files to LF line endings (UTF-8 without a BOM), as Convert-YamlLineEndings does for all
-function Convert-ListedYamlLineEndings {
-    param([string[]]$Files)
-    $utf8NoBom = New-Object System.Text.UTF8Encoding($false)
-    foreach ($file in $Files) {
-        $path = (Resolve-Path -LiteralPath $file).Path
-        $raw = [System.IO.File]::ReadAllText($path)
-        $fixed = $raw.Replace("`r`n", "`n")
-        if ($raw -ne $fixed) { [System.IO.File]::WriteAllText($path, $fixed, $utf8NoBom) }
-    }
-}
 
 # ==============================================================================
 # FIXER SELECTION
@@ -294,7 +283,8 @@ if ($run.yamlfix) {
         }
         deactivate 2>$null
     }
-    if (-not $wholeRepo) { Convert-ListedYamlLineEndings $yamlFiles } else { Convert-YamlLineEndings }
+    # LF line endings for the same files: the changed ones, or (empty list) every YAML file
+    Convert-YamlLineEndings -Path $fixFiles.yamlfix
 } else {
     Write-Host "Fixing: YAML... skipped ($($skipReason.yamlfix))"
 }

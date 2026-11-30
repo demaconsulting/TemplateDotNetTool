@@ -234,7 +234,8 @@ assembly. `Cli/HelpCommand.cs` is the only code that uses the package.
 - **Text.** Cards are linted and spell-checked like any Markdown file: no body line starting with `#`, no wide
   tables, and every fenced block names its language.
 
-Run `pwsh ./build.ps1 -Changed` after changing a card. The `HelpCommand` unit tests validate every card, with
+Run `pwsh ./build.ps1 -Changed -Property Version=0.0.0-run.123` after changing a card, so the tool is stamped with a
+CI-style version. The `HelpCommand` unit tests validate every card, with
 warnings treated as errors, and check its printed width; an integration test runs every command example against
 the built tool and compares the result with the card.
 
