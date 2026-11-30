@@ -15,6 +15,7 @@
 #     - usage text and scope-argument validation (no arguments is an error, -All excludes the rest)
 #     - changed-file discovery (merge-base with a base reference, plus uncommitted files)
 #     - Python virtual environment setup for yamllint and yamlfix
+#     - MSBuild property pass-through (-Property Name=Value of build.ps1)
 #     - dotnet format scoping and ReviewMark pattern building
 #     - the .NET project graph: ProjectReference closure, linked items, and short project names with aliases
 #
@@ -337,22 +338,88 @@ function Initialize-PythonVenv {
 function Convert-YamlLineEndings {
     <#
     .SYNOPSIS
-        Rewrites CRLF line endings in all YAML files to LF (UTF-8 without a BOM).
+        Rewrites CRLF line endings in YAML files to LF (UTF-8 without a BOM).
     .DESCRIPTION
         yamlfix can leave CRLF endings on Windows, which yamllint then rejects and which changes
-        ReviewMark fingerprints. Vendored and generated folders are skipped.
+        ReviewMark fingerprints. In a git repository the files come from 'git ls-files' (tracked plus
+        untracked files that are not ignored), so .gitignore is respected; outside one the folder tree
+        is walked instead. Vendored and generated folders are skipped either way.
+    .PARAMETER Path
+        Optional files or folders to limit the run to (for example the changed YAML files of
+        'fix.ps1 -Changed'). When omitted or empty, every YAML file in the repository is processed.
     #>
-    $utf8NoBom = New-Object System.Text.UTF8Encoding($false)
+    param([string[]]$Path)
 
-    Get-ChildItem -Recurse -Include "*.yaml", "*.yml" |
-        Where-Object { $_.FullName -notmatch '[/\\](\.git|node_modules|\.venv|thirdparty|third-party|3rd-party|\.agent-logs|generated)[/\\]' } |
+    $utf8NoBom = New-Object System.Text.UTF8Encoding($false)
+    $excluded = '(^|/)(\.git|node_modules|\.venv|thirdparty|third-party|3rd-party|\.agent-logs|generated)/'
+    $limit = @($Path | Where-Object { $_ })
+
+    # Enumerate through git when possible; $null means git could not be used
+    $files = $null
+    if (Get-Command git -ErrorAction SilentlyContinue) {
+        git rev-parse --is-inside-work-tree > $null 2>&1
+        if ($LASTEXITCODE -eq 0) {
+            $listed = @(git -c core.quotePath=false --literal-pathspecs ls-files --cached --others --exclude-standard -- @limit)
+            if ($LASTEXITCODE -eq 0) { $files = $listed }
+        }
+    }
+    if ($null -eq $files) {
+        $root = if ($limit.Count -gt 0) { $limit } else { '.' }
+        $files = @(Get-ChildItem -Path $root -Recurse -File -Include "*.yaml", "*.yml" -ErrorAction SilentlyContinue |
+                ForEach-Object { [System.IO.Path]::GetRelativePath($PWD.ProviderPath, $_.FullName) })
+    }
+
+    $files |
+        ForEach-Object { $_ -replace '\\', '/' } |
+        Where-Object { $_ -match '\.ya?ml$' -and $_ -notmatch $excluded } |
+        Sort-Object -Unique |
+        ForEach-Object { Join-Path $PWD.ProviderPath $_ } |
+        Where-Object { Test-Path -LiteralPath $_ -PathType Leaf } |
         ForEach-Object {
-            $raw = [System.IO.File]::ReadAllText($_.FullName)
+            $raw = [System.IO.File]::ReadAllText($_)
             $fixed = $raw.Replace("`r`n", "`n")
             if ($raw -ne $fixed) {
-                [System.IO.File]::WriteAllText($_.FullName, $fixed, $utf8NoBom)
+                [System.IO.File]::WriteAllText($_, $fixed, $utf8NoBom)
             }
         }
+}
+
+# ==============================================================================
+# MSBUILD PROPERTIES
+# ==============================================================================
+
+function ConvertTo-MSBuildPropertyArgs {
+    <#
+    .SYNOPSIS
+        Converts 'Name=Value' items to '-p:Name=Value' arguments for dotnet build and dotnet test.
+    .DESCRIPTION
+        Backs the repeatable -Property parameter of build.ps1, so every repository validates and
+        forwards MSBuild properties identically. Each item is split at the first '='; the value may
+        contain further '=' characters and spaces, and may be empty. The name must be a valid MSBuild
+        property name (a letter or '_', then letters, digits, '_', or '-'). An invalid item throws an
+        error naming it. Returns an empty array when no items are given.
+    .PARAMETER Property
+        The -Property values, for example 'Version=0.0.0-run.123'.
+    #>
+    param([string[]]$Property)
+
+    $arguments = [System.Collections.Generic.List[string]]::new()
+    foreach ($item in @($Property)) {
+        if ($null -eq $item) { continue }
+        $separator = $item.IndexOf('=')
+        if ($separator -lt 0) {
+            throw "Invalid -Property '$item': expected Name=Value."
+        }
+        $name = $item.Substring(0, $separator)
+        if (-not $name) {
+            throw "Invalid -Property '$item': the property name is empty."
+        }
+        if ($name -notmatch '^[A-Za-z_][A-Za-z0-9_-]*$') {
+            throw "Invalid -Property '$item': '$name' is not a valid MSBuild property name."
+        }
+        $arguments.Add("-p:$item")
+    }
+    return , $arguments.ToArray()
 }
 
 # ==============================================================================
@@ -760,7 +827,7 @@ function Expand-ReferencingProjects {
 Export-ModuleMember -Function @(
     'Write-ScriptUsage', 'Test-ScopeArguments', 'Resolve-NameList',
     'Get-ChangedFiles', 'Test-AnyMatch', 'Convert-GlobToRegex', 'Get-ReviewMarkPattern', 'Get-DotnetFormatScope',
-    'Get-VenvActivateScript', 'Initialize-PythonVenv', 'Convert-YamlLineEndings',
+    'Get-VenvActivateScript', 'Initialize-PythonVenv', 'Convert-YamlLineEndings', 'ConvertTo-MSBuildPropertyArgs',
     'Resolve-RepoPath', 'Get-LinkedFilePattern', 'Get-ProjectGraph', 'Get-RootProjectPrefix', 'Resolve-ProjectName', 'Get-ProjectNameList',
     'Test-BuildConfigFile', 'Test-BuildWideFile',
     'Add-ChangedProjects', 'Expand-ReferencingProjects'
