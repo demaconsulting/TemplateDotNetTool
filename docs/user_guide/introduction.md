@@ -184,7 +184,9 @@ Error: Unsupported argument '--unknown'
 
 This behavior enables automated scripts and CI/CD pipelines to detect and surface
 misconfiguration failures automatically. Argument errors are found before `--silent` and `--log`
-take effect, so they are always printed and never logged.
+take effect, so they are always printed and never logged. Errors found later, such as a results
+file that cannot be written, follow `--silent` and `--log`: they are hidden from the console by
+`--silent`, written to the log file by `--log`, and still give exit code 1.
 
 # Command-Line Options
 

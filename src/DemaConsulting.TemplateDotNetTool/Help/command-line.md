@@ -51,7 +51,8 @@ file only.
 **Errors.** An unknown argument, or an option without its value, prints
 `Error: ...` and exits 1 ([[#unknown-option]]). These errors are found
 before `--silent` and `--log` take effect, so they are always printed and
-never logged.
+never logged. Errors found later, such as a results file that cannot be
+written, follow `--silent` and `--log`, and also exit 1.
 
 **Help.** `help` is a command, not an option, and must be the first
 argument. `--silent` and `--log` do not apply to it, and an unknown topic

@@ -46,9 +46,13 @@ use `PathHelpers` to create the folder of an output file before writing it.
   arguments `-v`/`--version`, `-?`/`-h`/`--help`, `--silent`, `--validate`,
   `--results <file>`, `--result <file>` (legacy alias for `--results`), `--depth <n>`, and
   `--log <file>`. Returns exit code 0 for success and 1 for failures.
-- *Constraints*: Unknown arguments cause exit code 1 and an error message on stderr. Argument
-  errors are found before `--silent` and `--log` take effect, so they are always printed and never
-  logged.
+- *Constraints*: Unknown arguments cause exit code 1 and an error message on stderr.
+  *Error reporting and `--silent`/`--log`*: argument errors, and a log file that cannot be
+  opened, are found while the `Context` is being created, before `--silent` and `--log` take
+  effect, so they are always printed to stderr and never logged. Every error found after that
+  is reported through `Context.WriteError`: `--silent` hides it from the console, `--log`
+  records it, and the exit code is 1 either way. An exception that escapes to `Program.Main` is
+  printed to stderr like an argument error.
 
 **Help Command**: Built-in help, answered from help cards embedded in the tool assembly.
 
@@ -74,8 +78,9 @@ use `PathHelpers` to create the folder of an output file before writing it.
 
 - *Type*: Standard I/O.
 - *Role*: Provider.
-- *Contract*: Writes error messages in red when a failure occurs. Suppressed when `--silent`
-  is active but the exit code is still set to 1.
+- *Contract*: Writes error messages in red when a failure occurs. Errors reported through the
+  context are suppressed when `--silent` is active, but the exit code is still set to 1;
+  argument errors are always written (see *Error reporting* under Command-Line Interface).
 - *Constraints*: Color output requires a terminal that supports `ConsoleColor`.
 
 **Log File**: Optional persistent output file.
