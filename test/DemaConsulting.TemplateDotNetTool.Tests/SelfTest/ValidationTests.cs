@@ -74,6 +74,37 @@ public class ValidationTests
     }
 
     /// <summary>
+    ///     Test that every row of the validation information table has the same width.
+    /// </summary>
+    [Fact]
+    public void Validation_Run_InformationTable_AllRowsHaveSameWidth()
+    {
+        // Arrange: setup unique log file path to capture silent context output
+        var logFile = Path.Combine(Path.GetTempPath(), $"validation_test_{Guid.NewGuid()}.log");
+        try
+        {
+            using (var context = Context.Create(["--silent", "--log", logFile]))
+            {
+                // Act: run validation, which writes the information table
+                Validation.Run(context);
+            }
+
+            // Assert: the header, separator, and all five value rows have one width
+            var rows = File.ReadAllLines(logFile).Where(line => line.StartsWith('|')).ToList();
+            Assert.Equal(7, rows.Count);
+            Assert.All(rows, row => Assert.Equal(rows[0].Length, row.Length));
+            Assert.Contains(rows, row => row.StartsWith("| Time Stamp", StringComparison.Ordinal));
+        }
+        finally
+        {
+            if (File.Exists(logFile))
+            {
+                File.Delete(logFile);
+            }
+        }
+    }
+
+    /// <summary>
     ///     Test that Run exits with code zero when all self-validation tests pass.
     /// </summary>
     [Fact]
