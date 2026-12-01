@@ -26,13 +26,15 @@ flowchart TD
     Program --> Validation
     Validation --> Program
     Validation --> PathHelpers
+    Context --> PathHelpers
 ```
 
 `Program` is the entry point. It first offers the arguments to `HelpCommand`, which answers the
 `help` command from the built-in help cards; otherwise it creates a `Context` from the `Cli`
 subsystem, dispatches to `Validation` when `--validate` is passed, and returns the exit code from
 `Context`. `Validation` calls `Program.Run` recursively to exercise the tool during self-testing,
-and uses `PathHelpers` to construct safe temporary file paths.
+and uses `PathHelpers` to construct safe temporary file paths. `Context` and `Validation` both
+use `PathHelpers` to create the folder of an output file before writing it.
 
 ## External Interfaces
 
@@ -44,9 +46,13 @@ and uses `PathHelpers` to construct safe temporary file paths.
   arguments `-v`/`--version`, `-?`/`-h`/`--help`, `--silent`, `--validate`,
   `--results <file>`, `--result <file>` (legacy alias for `--results`), `--depth <n>`, and
   `--log <file>`. Returns exit code 0 for success and 1 for failures.
-- *Constraints*: Unknown arguments cause exit code 1 and an error message on stderr. Argument
-  errors are found before `--silent` and `--log` take effect, so they are always printed and never
-  logged.
+- *Constraints*: Unknown arguments cause exit code 1 and an error message on stderr.
+  *Error reporting and `--silent`/`--log`*: argument errors, and a log file that cannot be
+  opened, are found while the `Context` is being created, before `--silent` and `--log` take
+  effect, so they are always printed to stderr and never logged. Every error found after that
+  is reported through `Context.WriteError`: `--silent` hides it from the console, `--log`
+  records it, and the exit code is 1 either way. An exception that escapes to `Program.Main` is
+  printed to stderr like an argument error.
 
 **Help Command**: Built-in help, answered from help cards embedded in the tool assembly.
 
@@ -72,8 +78,9 @@ and uses `PathHelpers` to construct safe temporary file paths.
 
 - *Type*: Standard I/O.
 - *Role*: Provider.
-- *Contract*: Writes error messages in red when a failure occurs. Suppressed when `--silent`
-  is active but the exit code is still set to 1.
+- *Contract*: Writes error messages in red when a failure occurs. Errors reported through the
+  context are suppressed when `--silent` is active, but the exit code is still set to 1;
+  argument errors are always written (see *Error reporting* under Command-Line Interface).
 - *Constraints*: Color output requires a terminal that supports `ConsoleColor`.
 
 **Log File**: Optional persistent output file.
@@ -81,9 +88,10 @@ and uses `PathHelpers` to construct safe temporary file paths.
 - *Type*: File.
 - *Role*: Provider.
 - *Contract*: When `--log <file>` is supplied, all `Context.WriteLine` and `Context.WriteError`
-  output is written to the file regardless of `--silent`. The file is truncated at open.
-- *Constraints*: The path must be writable; failure to open the file raises an
-  `InvalidOperationException` and causes exit code 1.
+  output is written to the file regardless of `--silent`. The file is truncated at open, and its
+  folder is created when it does not exist.
+- *Constraints*: The path must be writable; failure to create the folder or open the file raises
+  an `InvalidOperationException` and causes exit code 1.
 
 **Results File**: Optional self-validation results file.
 
@@ -91,8 +99,10 @@ and uses `PathHelpers` to construct safe temporary file paths.
 - *Role*: Provider.
 - *Contract*: When `--results <file>` is supplied alongside `--validate`, self-validation results
   are serialized to the file. Extension `.trx` selects MSTest TRX format; `.xml` selects JUnit
-  XML format.
+  XML format. The folder of the file is created when it does not exist.
 - *Constraints*: Any other extension causes an error message and exit code 1; no file is written.
+  A folder that cannot be created, or a file that cannot be written, is reported through
+  `Context.WriteError` and causes exit code 1.
 
 ## Dependencies
 
@@ -125,7 +135,10 @@ N/A - not a safety-classified software item.
        then return.
      - `--validate` flag → `Validation.Run(context)`.
      - No flags → `RunToolLogic(context)`.
-5. `Program.Main` returns `context.ExitCode` (0 if no errors were reported, 1 otherwise).
+5. `Program.Main` returns `context.ExitCode` (0 if no errors were reported, 1 otherwise). An
+   expected failure that escapes to `Program.Main` (an argument, operation, file-system, or
+   bad-data exception) is written to stderr as `Error: {message}` and causes exit code 1; any
+   other exception is written as `Unexpected error: {message}` and re-thrown.
 
 ## Design Constraints
 
@@ -137,3 +150,5 @@ N/A - not a safety-classified software item.
   close any open log file handle.
 - Path safety: all caller-supplied path components are validated by `PathHelpers.SafePathCombine`
   before file-system use.
+- Output folders: every output file path is passed to `PathHelpers.CreateParentDirectory`
+  before the file is written, so a missing folder is created the same way for every output.

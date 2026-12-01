@@ -85,6 +85,15 @@ internal static class Validation
     }
 
     /// <summary>
+    ///     Minimum width of the value column of the validation information table.
+    /// </summary>
+    /// <remarks>
+    ///     Typical values fit in 50 characters; a longer value widens the whole column so every row
+    ///     of the table keeps the same width.
+    /// </remarks>
+    private const int MinimumValueWidth = 50;
+
+    /// <summary>
     ///     Prints the validation header with system information.
     /// </summary>
     /// <param name="context">The context for output.</param>
@@ -93,13 +102,26 @@ internal static class Validation
         var heading = new string('#', context.HeadingDepth);
         context.WriteLine($"{heading} DEMA Consulting Template DotNet Tool");
         context.WriteLine("");
-        context.WriteLine("| Information         | Value                                              |");
-        context.WriteLine("| :------------------ | :------------------------------------------------- |");
-        context.WriteLine($"| Tool Version        | {Program.Version,-50} |");
-        context.WriteLine($"| Machine Name        | {Environment.MachineName,-50} |");
-        context.WriteLine($"| OS Version          | {RuntimeInformation.OSDescription,-50} |");
-        context.WriteLine($"| DotNet Runtime      | {RuntimeInformation.FrameworkDescription,-50} |");
-        context.WriteLine($"| Time Stamp          | {DateTime.UtcNow:yyyy-MM-dd HH:mm:ss} UTC{"",-29} |");
+
+        // Collect the rows first so the value column can be as wide as the longest value
+        (string Name, string Value)[] rows =
+        [
+            ("Tool Version", Program.Version),
+            ("Machine Name", Environment.MachineName),
+            ("OS Version", RuntimeInformation.OSDescription),
+            ("DotNet Runtime", RuntimeInformation.FrameworkDescription),
+            ("Time Stamp", $"{DateTime.UtcNow:yyyy-MM-dd HH:mm:ss} UTC")
+        ];
+        var width = Math.Max(MinimumValueWidth, rows.Max(row => row.Value.Length));
+
+        // Write the table with every value padded to the same column width
+        context.WriteLine($"| Information         | {"Value".PadRight(width)} |");
+        context.WriteLine($"| :------------------ | :{new string('-', width - 1)} |");
+        foreach (var (name, value) in rows)
+        {
+            context.WriteLine($"| {name,-19} | {value.PadRight(width)} |");
+        }
+
         context.WriteLine("");
     }
 
@@ -274,6 +296,8 @@ internal static class Validation
                 return;
             }
 
+            // Create the folder of the results file when it does not exist, then write the file
+            PathHelpers.CreateParentDirectory(context.ResultsFile);
             File.WriteAllText(context.ResultsFile, content);
             context.WriteLine($"Results written to {context.ResultsFile}");
         }

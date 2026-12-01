@@ -21,6 +21,7 @@ sections:
                   - Template-Utilities-SafePaths
                 tests:
                   - Validation_Run_WithSilentContext_PrintsSummary
+                  - Validation_Run_InformationTable_AllRowsHaveSameWidth
                   - Validation_Run_WithSilentContext_ExitCodeIsZero
 
               - id: Template-Validation-TrxResults
@@ -32,6 +33,7 @@ sections:
                   enabling integration with CI/CD systems that process MSTest output.
                 tests:
                   - Validation_Run_WithTrxResultsFile_WritesTrxFile
+                  - Validation_Run_WithResultsFileInMissingFolder_WritesFile
 
               - id: Template-Validation-XmlResults
                 title: >-

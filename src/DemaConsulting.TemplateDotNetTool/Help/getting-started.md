@@ -55,7 +55,8 @@ examples:
     expect: '--validate'
 ---
 {{tool}} {{version}} is a .NET tool.
-It reads and writes only the files that options name, apart from a temporary folder that `--validate` uses.
+It reads and writes only the files that options name (creating their folders), apart from a temporary folder that
+`--validate` uses.
 
 1. **Install it.** The tool needs the .NET 10 SDK or later. For a
    repository or CI, install it as a local tool. Run the commands
