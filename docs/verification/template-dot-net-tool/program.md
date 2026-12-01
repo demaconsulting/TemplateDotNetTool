@@ -16,6 +16,8 @@ N/A - standard test environment.
 - All unit tests pass with zero failures.
 - Exit code 0 is returned for all valid flag combinations.
 - Exit code 1 is returned when invalid arguments are supplied to `Program.Main`.
+- Argument, operation, file-system, and bad-data exceptions are classed as expected errors;
+  other exceptions are not.
 - `Program.Version` returns a non-empty, non-null string.
 - `Program.Main` answers the `help` command before the options are parsed, and the usage
   information ends with the pointer to the help command.
@@ -49,6 +51,18 @@ assembly attributes. This scenario is tested by `Program_Version_ReturnsNonEmpty
 `["--invalid-argument"]`; the exit code is 1, confirming that invalid arguments are caught and
 handled without re-throwing. This scenario is tested by
 `Program_Main_WithInvalidArgs_ReturnsNonZeroExitCode`.
+
+**Program_IsExpectedError_ExpectedFailure_ReturnsTrue**: `Program.IsExpectedError` is called
+with an `ArgumentException`, `InvalidOperationException`, `IOException`,
+`FileNotFoundException`, `DirectoryNotFoundException`, `UnauthorizedAccessException`,
+`FormatException`, and `InvalidDataException`; it returns true for each, so `Program.Main`
+reports them as `Error: {message}` with exit code 1. This scenario is tested by
+`Program_IsExpectedError_ExpectedFailure_ReturnsTrue`.
+
+**Program_IsExpectedError_UnexpectedFailure_ReturnsFalse**: `Program.IsExpectedError` is
+called with a `NullReferenceException`; it returns false, so `Program.Main` keeps the
+unexpected-error path. This scenario is tested by
+`Program_IsExpectedError_UnexpectedFailure_ReturnsFalse`.
 
 **Program_Main_WithInvalidArgs_ReportsErrorWithoutParameterName**: `Program.Main` is invoked
 with `["--invalid-argument"]`; the exit code is 1 and standard error is exactly

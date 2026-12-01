@@ -213,6 +213,45 @@ public class ProgramTests
     }
 
     /// <summary>
+    ///     Test that failures caused by arguments, files, or data are classed as expected errors.
+    /// </summary>
+    [Fact]
+    public void Program_IsExpectedError_ExpectedFailure_ReturnsTrue()
+    {
+        // Arrange: one failure of every expected kind, including IOException subclasses
+        Exception[] failures =
+        [
+            new ArgumentException("message"),
+            new InvalidOperationException("message"),
+            new IOException("message"),
+            new FileNotFoundException("message"),
+            new DirectoryNotFoundException("message"),
+            new UnauthorizedAccessException("message"),
+            new FormatException("message"),
+            new InvalidDataException("message")
+        ];
+
+        // Act & Assert: each is reported by Main as 'Error: message' with exit code 1
+        Assert.All(failures, failure => Assert.True(Program.IsExpectedError(failure), failure.GetType().Name));
+    }
+
+    /// <summary>
+    ///     Test that a programming fault is not classed as an expected error, so Main keeps the unexpected-error path.
+    /// </summary>
+    [Fact]
+    public void Program_IsExpectedError_UnexpectedFailure_ReturnsFalse()
+    {
+        // Arrange: a failure that indicates a defect, not bad input
+        var exception = new NullReferenceException("message");
+
+        // Act: classify the failure
+        var expected = Program.IsExpectedError(exception);
+
+        // Assert: Main reports it as an unexpected error and re-throws it
+        Assert.False(expected);
+    }
+
+    /// <summary>
     ///     Test that Main answers the help verb from the help cards before the options are parsed.
     /// </summary>
     [Fact]

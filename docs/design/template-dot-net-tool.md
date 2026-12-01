@@ -130,7 +130,10 @@ N/A - not a safety-classified software item.
        then return.
      - `--validate` flag → `Validation.Run(context)`.
      - No flags → `RunToolLogic(context)`.
-5. `Program.Main` returns `context.ExitCode` (0 if no errors were reported, 1 otherwise).
+5. `Program.Main` returns `context.ExitCode` (0 if no errors were reported, 1 otherwise). An
+   expected failure that escapes to `Program.Main` (an argument, operation, file-system, or
+   bad-data exception) is written to stderr as `Error: {message}` and causes exit code 1; any
+   other exception is written as `Unexpected error: {message}` and re-thrown.
 
 ## Design Constraints
 
