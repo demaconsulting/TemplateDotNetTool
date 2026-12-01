@@ -419,6 +419,39 @@ public class IntegrationTests
     }
 
     /// <summary>
+    ///     Test that a results folder that cannot be created is reported as an error with exit code 1.
+    /// </summary>
+    [Fact]
+    public void TemplateDotNetTool_ResultsFlag_FolderCannotBeCreated_ReportsError()
+    {
+        // Arrange: a file that stands where the folder of the results file must be
+        var blockingFile = Path.Combine(Path.GetTempPath(), $"integration_test_{Guid.NewGuid()}.txt");
+        File.WriteAllText(blockingFile, "not a folder");
+
+        try
+        {
+            // Act: run validation with the results file inside the blocking file
+            var exitCode = Runner.Run(
+                out var output,
+                "dotnet",
+                _dllPath,
+                "--validate",
+                "--results",
+                Path.Combine(blockingFile, "validation.trx"));
+
+            // Assert: the tests ran, the write failure is an error line, and the exit code is 1, not a crash
+            Assert.Equal(1, exitCode);
+            Assert.Contains("Total Tests:", output);
+            Assert.Contains("Error: Failed to write results file:", output);
+            Assert.DoesNotContain("Unexpected error", output);
+        }
+        finally
+        {
+            File.Delete(blockingFile);
+        }
+    }
+
+    /// <summary>
     ///     Test that an option of the tool given as the --log value is a missing-value error, not a file name.
     /// </summary>
     [Fact]

@@ -23,8 +23,8 @@ N/A - standard test environment.
 - Null inputs cause `ArgumentNullException`.
 - A filename beginning with `".."` that is not a traversal sequence is accepted correctly.
 - `CreateParentDirectory` creates every missing folder of an output file path, keeps an existing
-  folder's contents, throws an `IOException` when a file has the folder's name, and throws
-  `ArgumentNullException` for a null path.
+  folder's contents, throws an `IOException` when a file has the folder's name, throws
+  `ArgumentNullException` for a null path, and throws `ArgumentException` for an empty or blank path.
 
 #### Test Scenarios
 
@@ -97,3 +97,7 @@ report the failure. This scenario is tested by
 **PathHelpers_CreateParentDirectory_NullPath_ThrowsArgumentNullException**: `null` is passed as
 the file path; an `ArgumentNullException` is thrown. This scenario is tested by
 `PathHelpers_CreateParentDirectory_NullPath_ThrowsArgumentNullException`.
+
+**PathHelpers_CreateParentDirectory_EmptyPath_ThrowsArgumentException**: An empty string and a
+blank string are passed as the file path; an `ArgumentException` is thrown for each. This
+scenario is tested by `PathHelpers_CreateParentDirectory_EmptyPath_ThrowsArgumentException`.

@@ -86,6 +86,12 @@ folder that is an existing file; the tool exits with code 1 and the combined out
 `Error: Failed to open log file ...` line with no `Unexpected error`. This scenario is tested by
 `TemplateDotNetTool_LogFlag_FolderCannotBeCreated_ReportsError`.
 
+**TemplateDotNetTool_ResultsFlag_FolderCannotBeCreated_ReportsError**: The `--validate` flag is
+combined with a `--results` path whose folder is an existing file; the self-tests run, the
+combined output contains `Error: Failed to write results file:` and no `Unexpected error`, and
+the tool exits with code 1. This scenario is tested by
+`TemplateDotNetTool_ResultsFlag_FolderCannotBeCreated_ReportsError`.
+
 **TemplateDotNetTool_LogFlag_FollowedByOption_ReportsMissingValue**: The arguments
 `--log --silent` are passed in an empty working folder; the tool exits with code 1, the
 combined output is exactly `Error: --log requires a filename argument` (no parameter-name

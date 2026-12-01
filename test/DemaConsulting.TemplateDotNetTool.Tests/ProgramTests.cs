@@ -213,8 +213,45 @@ public class ProgramTests
     }
 
     /// <summary>
-    ///     Test that failures caused by arguments, files, or data are classed as expected errors.
+    ///     Test that Main reports a file failure (a log file that cannot be opened) as one 'Error:' line with exit code 1.
     /// </summary>
+    [Fact]
+    public void Program_Main_WithBlockedLogFolder_ReportsErrorAndReturnsOne()
+    {
+        // Arrange: a file that stands where the folder of the log file must be; capture stderr
+        var blockingFile = Path.Combine(Path.GetTempPath(), $"program_test_{Guid.NewGuid()}.txt");
+        File.WriteAllText(blockingFile, "not a folder");
+        var originalError = Console.Error;
+        try
+        {
+            using var errWriter = new StringWriter();
+            Console.SetError(errWriter);
+
+            // Act: invoke Main with a log file that cannot be created
+            var result = Program.Main(["--log", Path.Combine(blockingFile, "tool.log")]);
+
+            // Assert: Main's expected-error catch printed one 'Error:' line and returned 1
+            var error = errWriter.ToString().Trim();
+            Assert.Equal(1, result);
+            Assert.StartsWith("Error: Failed to open log file", error);
+            Assert.Single(error.Split('\n'));
+        }
+        finally
+        {
+            Console.SetError(originalError);
+            File.Delete(blockingFile);
+        }
+    }
+
+    /// <summary>
+    ///     Test that the classification used by Main's expected-error catch includes every argument, file, and
+    ///     data failure type.
+    /// </summary>
+    /// <remarks>
+    ///     Only the classification is verified here. Main's catch, stderr format, and exit code are verified
+    ///     end to end by the Program_Main_* tests, with an argument failure and a file failure, because the
+    ///     template has no real input that raises the other types.
+    /// </remarks>
     [Fact]
     public void Program_IsExpectedError_ExpectedFailure_ReturnsTrue()
     {
@@ -231,12 +268,12 @@ public class ProgramTests
             new InvalidDataException("message")
         ];
 
-        // Act & Assert: each is reported by Main as 'Error: message' with exit code 1
+        // Act & Assert: each is classed as an expected error
         Assert.All(failures, failure => Assert.True(Program.IsExpectedError(failure), failure.GetType().Name));
     }
 
     /// <summary>
-    ///     Test that a programming fault is not classed as an expected error, so Main keeps the unexpected-error path.
+    ///     Test that a programming fault is not classed as an expected error.
     /// </summary>
     [Fact]
     public void Program_IsExpectedError_UnexpectedFailure_ReturnsFalse()
@@ -247,7 +284,7 @@ public class ProgramTests
         // Act: classify the failure
         var expected = Program.IsExpectedError(exception);
 
-        // Assert: Main reports it as an unexpected error and re-throws it
+        // Assert: it is not classed as expected, so it stays on the unexpected-error path
         Assert.False(expected);
     }
 

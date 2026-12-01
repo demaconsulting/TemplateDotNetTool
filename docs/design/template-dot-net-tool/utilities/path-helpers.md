@@ -44,10 +44,11 @@ followed by a directory separator, avoiding false positives for valid names such
 - *Parameters*: `string filePath` — path of the output file, absolute or relative to the
   current directory.
 - *Returns*: `void`.
-- *Preconditions*: `filePath` is non-null.
+- *Preconditions*: `filePath` is non-null and not empty or blank.
 - *Postconditions*: The folder of `filePath` exists; the file itself is not created.
 
-Steps: (1) reject a null path via `ArgumentNullException.ThrowIfNull`; (2) resolve the path
+Steps: (1) reject a null, empty, or blank path via `ArgumentException.ThrowIfNullOrWhiteSpace`;
+(2) resolve the path
 with `Path.GetFullPath` and take its folder with `Path.GetDirectoryName`, returning when there
 is none (a root path); (3) call `Directory.CreateDirectory`, which creates every missing folder
 and leaves an existing folder unchanged. Every output path the tool writes passes through this
@@ -61,8 +62,9 @@ method, so a missing output folder is handled in one place.
 operations (`Path.Combine`, `Path.GetFullPath`). No logging or error accumulation is performed;
 callers receive exceptions directly.
 
-`CreateParentDirectory` throws `ArgumentNullException` for a null path and propagates
-`ArgumentException` (empty or invalid path), `IOException` (for example, a file has the
+`CreateParentDirectory` throws `ArgumentNullException` for a null path and `ArgumentException`
+for an empty or blank path, and propagates
+`ArgumentException` (invalid path), `IOException` (for example, a file has the
 folder's name), and `UnauthorizedAccessException` from the BCL. It does not report errors
 itself; callers turn these exceptions into an `Error:` message and exit code 1.
 

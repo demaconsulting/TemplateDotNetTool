@@ -273,6 +273,17 @@ public class PathHelpersTests
         // Arrange & Act & Assert: null filePath throws ArgumentNullException
         Assert.Throws<ArgumentNullException>(() => PathHelpers.CreateParentDirectory(null!));
     }
+
+    /// <summary>
+    ///     Test that CreateParentDirectory throws ArgumentException when filePath is empty or blank.
+    /// </summary>
+    [Fact]
+    public void PathHelpers_CreateParentDirectory_EmptyPath_ThrowsArgumentException()
+    {
+        // Arrange & Act & Assert: an empty or blank path names no file and is rejected
+        Assert.Throws<ArgumentException>(() => PathHelpers.CreateParentDirectory(""));
+        Assert.Throws<ArgumentException>(() => PathHelpers.CreateParentDirectory("   "));
+    }
 }
 
 

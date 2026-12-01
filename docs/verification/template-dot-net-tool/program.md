@@ -16,6 +16,8 @@ N/A - standard test environment.
 - All unit tests pass with zero failures.
 - Exit code 0 is returned for all valid flag combinations.
 - Exit code 1 is returned when invalid arguments are supplied to `Program.Main`.
+- Exit code 1 and one `Error:` line on stderr are returned by `Program.Main` for an invalid
+  argument and for a log file that cannot be opened.
 - Argument, operation, file-system, and bad-data exceptions are classed as expected errors;
   other exceptions are not.
 - `Program.Version` returns a non-empty, non-null string.
@@ -55,14 +57,22 @@ handled without re-throwing. This scenario is tested by
 **Program_IsExpectedError_ExpectedFailure_ReturnsTrue**: `Program.IsExpectedError` is called
 with an `ArgumentException`, `InvalidOperationException`, `IOException`,
 `FileNotFoundException`, `DirectoryNotFoundException`, `UnauthorizedAccessException`,
-`FormatException`, and `InvalidDataException`; it returns true for each, so `Program.Main`
-reports them as `Error: {message}` with exit code 1. This scenario is tested by
+`FormatException`, and `InvalidDataException`; it returns true for each. This verifies only the
+classification: these types take the expected-error catch of `Program.Main`, whose report and
+exit code are verified end to end by the two `Program_Main_*` error scenarios, because the
+template has no real input that raises the other types. This scenario is tested by
 `Program_IsExpectedError_ExpectedFailure_ReturnsTrue`.
 
 **Program_IsExpectedError_UnexpectedFailure_ReturnsFalse**: `Program.IsExpectedError` is
-called with a `NullReferenceException`; it returns false, so `Program.Main` keeps the
-unexpected-error path. This scenario is tested by
+called with a `NullReferenceException`; it returns false, so the failure is not classed as
+expected and stays on the unexpected-error path. This scenario is tested by
 `Program_IsExpectedError_UnexpectedFailure_ReturnsFalse`.
+
+**Program_Main_WithBlockedLogFolder_ReportsErrorAndReturnsOne**: `Program.Main` is invoked
+with a `--log` path whose folder name is taken by an existing file; standard error holds one
+line that starts with `Error: Failed to open log file` and the exit code is 1, confirming a
+file failure goes through the expected-error catch of `Main`. This scenario is tested by
+`Program_Main_WithBlockedLogFolder_ReportsErrorAndReturnsOne`.
 
 **Program_Main_WithInvalidArgs_ReportsErrorWithoutParameterName**: `Program.Main` is invoked
 with `["--invalid-argument"]`; the exit code is 1 and standard error is exactly

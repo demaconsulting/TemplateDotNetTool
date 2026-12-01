@@ -179,6 +179,41 @@ public class ValidationTests
     }
 
     /// <summary>
+    ///     Test that Run reports an error and sets exit code 1 when the results folder cannot be created.
+    /// </summary>
+    [Fact]
+    public void Validation_Run_WithResultsFolderBlockedByFile_ReportsError()
+    {
+        // Arrange: a file that stands where the folder of the results file must be, and a log to capture errors
+        var blockingFile = Path.Combine(Path.GetTempPath(), $"validation_test_{Guid.NewGuid()}.txt");
+        var logFile = Path.Combine(Path.GetTempPath(), $"validation_test_{Guid.NewGuid()}.log");
+        File.WriteAllText(blockingFile, "not a folder");
+        try
+        {
+            var trxFile = Path.Combine(blockingFile, "validation.trx");
+            using (var context = Context.Create(["--silent", "--log", logFile, "--results", trxFile]))
+            {
+                // Act: run validation with the results file below the blocking file
+                Validation.Run(context);
+
+                // Assert: the error sets exit code 1
+                Assert.Equal(1, context.ExitCode);
+            }
+
+            // Assert: the error is reported in the usual form
+            Assert.Contains("Error: Failed to write results file:", File.ReadAllText(logFile));
+        }
+        finally
+        {
+            File.Delete(blockingFile);
+            if (File.Exists(logFile))
+            {
+                File.Delete(logFile);
+            }
+        }
+    }
+
+    /// <summary>
     ///     Test that Run writes a valid JUnit XML file when the results path ends with .xml.
     /// </summary>
     [Fact]

@@ -166,6 +166,7 @@ sections:
         tests:
           - TemplateDotNetTool_OutputFiles_MissingFolder_CreatesFolders
           - TemplateDotNetTool_LogFlag_FolderCannotBeCreated_ReportsError
+          - TemplateDotNetTool_ResultsFlag_FolderCannotBeCreated_ReportsError
 
       - id: Template-System-Results
         title: >-

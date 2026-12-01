@@ -31,7 +31,7 @@ that escapes the base directory.
 - *Contract*: Accepts `string filePath`. Creates every missing folder of the file's path; an
   existing folder is left unchanged. Does not create the file.
 - *Constraints*: Throws `ArgumentNullException` for a null path and `ArgumentException` for an
-  empty or invalid path; propagates `IOException` and `UnauthorizedAccessException` when a
+  empty, blank, or invalid path; propagates `IOException` and `UnauthorizedAccessException` when a
   folder cannot be created. Callers report these as errors.
 
 ### Design

@@ -42,3 +42,4 @@ sections:
                   - PathHelpers_CreateParentDirectory_ExistingFolder_KeepsContents
                   - PathHelpers_CreateParentDirectory_FolderIsFile_ThrowsIOException
                   - PathHelpers_CreateParentDirectory_NullPath_ThrowsArgumentNullException
+                  - PathHelpers_CreateParentDirectory_EmptyPath_ThrowsArgumentException

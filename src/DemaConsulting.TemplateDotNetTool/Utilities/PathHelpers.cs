@@ -82,15 +82,17 @@ internal static class PathHelpers
     ///     thread-safe against a concurrent delete of the same folder.
     /// </remarks>
     /// <exception cref="ArgumentNullException">Thrown when <paramref name="filePath"/> is <see langword="null"/>.</exception>
-    /// <exception cref="ArgumentException">Thrown when <paramref name="filePath"/> is empty or not a valid path.</exception>
+    /// <exception cref="ArgumentException">
+    ///     Thrown when <paramref name="filePath"/> is empty, only white space, or not a valid path.
+    /// </exception>
     /// <exception cref="IOException">
     ///     Thrown when the folder cannot be created, for example because a file has the folder's name.
     /// </exception>
     /// <exception cref="UnauthorizedAccessException">Thrown when the caller may not create the folder.</exception>
     internal static void CreateParentDirectory(string filePath)
     {
-        // Validate input
-        ArgumentNullException.ThrowIfNull(filePath);
+        // Validate input: an empty or blank file name names no file, so it has no folder to create
+        ArgumentException.ThrowIfNullOrWhiteSpace(filePath);
 
         // Find the folder of the file; only a root path has none
         var directory = Path.GetDirectoryName(Path.GetFullPath(filePath));

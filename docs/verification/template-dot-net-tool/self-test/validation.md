@@ -53,6 +53,12 @@ context whose `ResultsFile` is a `.trx` path below a folder that does not exist;
 created, the file contains a `<TestRun` XML element, and `context.ExitCode` is 0. This scenario
 is tested by `Validation_Run_WithResultsFileInMissingFolder_WritesFile`.
 
+**Validation_Run_WithResultsFolderBlockedByFile_ReportsError**: `Validation.Run` is called with
+a silent context, a log file, and a `.trx` results path whose folder name is taken by an
+existing file; `context.ExitCode` is 1 and the log contains
+`Error: Failed to write results file:`. This scenario is tested by
+`Validation_Run_WithResultsFolderBlockedByFile_ReportsError`.
+
 **Validation_Run_WithXmlResultsFile_WritesXmlFile**: `Validation.Run` is called with a context
 whose `ResultsFile` points to a temporary `.xml` path; a file is created at the specified path
 and it contains a `<testsuites` XML element. This scenario is tested by
