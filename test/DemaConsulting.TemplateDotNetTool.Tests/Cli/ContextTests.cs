@@ -208,6 +208,59 @@ public class ContextTests
     }
 
     /// <summary>
+    ///     Test that an argument error message is exactly the intended text, with no parameter-name suffix.
+    /// </summary>
+    [Fact]
+    public void Context_Create_UnknownArgument_MessageHasNoParameterName()
+    {
+        // Act: parse an unknown argument
+        var exception = Assert.Throws<ArgumentException>(() => Context.Create(["--unknown"]));
+
+        // Assert: the message is the intended text only, as Program prints it to the user
+        Assert.Equal("Unsupported argument '--unknown'", exception.Message);
+    }
+
+    /// <summary>
+    ///     Test that an option of the tool given in place of the --log value is reported as a missing value.
+    /// </summary>
+    [Fact]
+    public void Context_Create_LogFlag_FollowedByOption_ThrowsArgumentException()
+    {
+        // Act: give another option of the tool where the log file name belongs
+        var exception = Assert.Throws<ArgumentException>(() => Context.Create(["--log", "--silent"]));
+
+        // Assert: the usual missing-value error is reported instead of taking '--silent' as the file name
+        Assert.Equal("--log requires a filename argument", exception.Message);
+    }
+
+    /// <summary>
+    ///     Test that an option of the tool given in place of the --results value is reported as a missing value.
+    /// </summary>
+    [Fact]
+    public void Context_Create_ResultsFlag_FollowedByOption_ThrowsArgumentException()
+    {
+        // Act: give another option of the tool where the results file name belongs
+        var exception = Assert.Throws<ArgumentException>(() => Context.Create(["--results", "--validate"]));
+
+        // Assert: the usual missing-value error is reported
+        Assert.Equal("--results requires a results filename argument", exception.Message);
+    }
+
+    /// <summary>
+    ///     Test that a value starting with '-' that is not an option of the tool is still accepted.
+    /// </summary>
+    [Fact]
+    public void Context_Create_ResultsFlag_DashPrefixedValue_SetsResultsFile()
+    {
+        // Act: give a file name that starts with '-' but is not an option name
+        using var context = Context.Create(["--results", "-results.trx"]);
+
+        // Assert: the value is taken as the file name
+        Assert.Equal("-results.trx", context.ResultsFile);
+        Assert.Equal(0, context.ExitCode);
+    }
+
+    /// <summary>
     ///     Test creating a context with --log flag but no value throws exception.
     /// </summary>
     [Fact]

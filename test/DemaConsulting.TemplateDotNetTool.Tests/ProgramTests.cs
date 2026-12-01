@@ -187,6 +187,32 @@ public class ProgramTests
     }
 
     /// <summary>
+    ///     Test that Main prints an argument error as exactly 'Error: ' and the intended message.
+    /// </summary>
+    [Fact]
+    public void Program_Main_WithInvalidArgs_ReportsErrorWithoutParameterName()
+    {
+        // Arrange: capture stderr
+        var originalError = Console.Error;
+        try
+        {
+            using var errWriter = new StringWriter();
+            Console.SetError(errWriter);
+
+            // Act: invoke Main with an invalid argument
+            var result = Program.Main(["--invalid-argument"]);
+
+            // Assert: exit code 1 and the message carries no "(Parameter 'args')" suffix
+            Assert.Equal(1, result);
+            Assert.Equal("Error: Unsupported argument '--invalid-argument'", errWriter.ToString().Trim());
+        }
+        finally
+        {
+            Console.SetError(originalError);
+        }
+    }
+
+    /// <summary>
     ///     Test that Main answers the help verb from the help cards before the options are parsed.
     /// </summary>
     [Fact]

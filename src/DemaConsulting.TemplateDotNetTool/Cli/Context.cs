@@ -138,6 +138,25 @@ internal sealed class Context : IDisposable
     private sealed class ArgumentParser
     {
         /// <summary>
+        ///     Every option name the parser accepts; keep in step with <see cref="ParseArgument"/>.
+        /// </summary>
+        /// <remarks>
+        ///     An option that takes a value must not swallow another option of the tool as that value
+        ///     (for example <c>--log --silent</c>), so the next token is checked against this exact list.
+        ///     Other values that start with <c>-</c> are still accepted.
+        /// </remarks>
+        private static readonly HashSet<string> KnownOptions = new(StringComparer.Ordinal)
+        {
+            "-v", "--version",
+            "-?", "-h", "--help",
+            "--silent",
+            "--validate",
+            "--log",
+            "--results", "--result",
+            "--depth"
+        };
+
+        /// <summary>
         ///     Gets a value indicating whether the version flag was specified.
         /// </summary>
         public bool Version { get; private set; }
@@ -233,7 +252,8 @@ internal sealed class Context : IDisposable
                     return index + 1;
 
                 default:
-                    throw new ArgumentException($"Unsupported argument '{arg}'", nameof(args));
+                    // No parameter name: Program prints the message, which must not end in "(Parameter 'args')"
+                    throw new ArgumentException($"Unsupported argument '{arg}'");
             }
         }
 
@@ -245,11 +265,15 @@ internal sealed class Context : IDisposable
         /// <param name="index">Current index</param>
         /// <param name="description">Description of what's required</param>
         /// <returns>Argument value</returns>
+        /// <exception cref="ArgumentException">
+        ///     Thrown when the value is missing or is one of the tool's own option names.
+        /// </exception>
         private static string GetRequiredStringArgument(string arg, string[] args, int index, string description)
         {
-            if (index >= args.Length)
+            // A missing value, or another option of the tool in its place, is a missing value
+            if (index >= args.Length || KnownOptions.Contains(args[index]))
             {
-                throw new ArgumentException($"{arg} requires {description}", nameof(args));
+                throw new ArgumentException($"{arg} requires {description}");
             }
 
             return args[index];
@@ -270,7 +294,7 @@ internal sealed class Context : IDisposable
             var value = GetRequiredStringArgument(arg, args, index, description);
             if (!int.TryParse(value, out var result) || result < min || result > max)
             {
-                throw new ArgumentException($"{arg} requires an integer between {min} and {max} for {description}", nameof(args));
+                throw new ArgumentException($"{arg} requires an integer between {min} and {max} for {description}");
             }
 
             return result;

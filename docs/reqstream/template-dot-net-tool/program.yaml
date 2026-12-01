@@ -62,3 +62,4 @@ sections:
               programmatically via the process exit code.
             tests:
               - Program_Main_WithInvalidArgs_ReturnsNonZeroExitCode
+              - Program_Main_WithInvalidArgs_ReportsErrorWithoutParameterName

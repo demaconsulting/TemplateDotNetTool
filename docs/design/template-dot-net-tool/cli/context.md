@@ -71,8 +71,13 @@ malformed arguments; throws `InvalidOperationException` if the log file cannot b
 
 #### Error Handling
 
-`Create` throws `ArgumentException` ("Unsupported argument '{arg}'") for any unrecognized flag
-or missing required value. It throws `InvalidOperationException`
+`Create` throws `ArgumentException` for any unrecognized flag ("Unsupported argument '{arg}'")
+or missing required value ("{option} requires {description}"). A token that is one of the
+tool's own option names (an exact match against the parser's list of known options) is treated
+as a missing value, so `--log --silent` is an error rather than a log file named `--silent`;
+any other value, including one that starts with `-`, is accepted. The exception is created
+without a parameter name, so its message is exactly the text above with no
+`(Parameter 'args')` suffix. It throws `InvalidOperationException`
 ("Failed to open log file '{path}': {detail}") when the `--log` file cannot be opened. Both
 exceptions propagate to `Program.Main`.
 

@@ -135,6 +135,7 @@ sections:
           - Template-Cli-ErrorOutput
         tests:
           - TemplateDotNetTool_UnknownArgument_Provided_ReturnsError
+          - TemplateDotNetTool_LogFlag_FollowedByOption_ReportsMissingValue
 
       - id: Template-System-Results
         title: >-

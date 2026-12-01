@@ -50,6 +50,11 @@ assembly attributes. This scenario is tested by `Program_Version_ReturnsNonEmpty
 handled without re-throwing. This scenario is tested by
 `Program_Main_WithInvalidArgs_ReturnsNonZeroExitCode`.
 
+**Program_Main_WithInvalidArgs_ReportsErrorWithoutParameterName**: `Program.Main` is invoked
+with `["--invalid-argument"]`; the exit code is 1 and standard error is exactly
+`Error: Unsupported argument '--invalid-argument'`, with no `(Parameter 'args')` suffix. This
+scenario is tested by `Program_Main_WithInvalidArgs_ReportsErrorWithoutParameterName`.
+
 **Program_Run_WithShortVersionFlag_DisplaysVersion**: `Program.Run` is called with a context
 from `["-v"]`; the output contains the version string and exit code is 0. This scenario is
 tested by `Program_Run_WithShortVersionFlag_DisplaysVersion`.

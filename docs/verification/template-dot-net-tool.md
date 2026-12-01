@@ -75,6 +75,12 @@ output that also appears in the combined console output. This scenario is tested
 an error message identifying the unknown argument. This scenario is tested by
 `TemplateDotNetTool_UnknownArgument_Provided_ReturnsError`.
 
+**TemplateDotNetTool_LogFlag_FollowedByOption_ReportsMissingValue**: The arguments
+`--log --silent` are passed in an empty working folder; the tool exits with code 1, the
+combined output is exactly `Error: --log requires a filename argument` (no parameter-name
+suffix), and no file is created. This scenario is tested by
+`TemplateDotNetTool_LogFlag_FollowedByOption_ReportsMissingValue`.
+
 **TemplateDotNetTool_ValidateWithDepth_DepthThree_OutputsCorrectHeadingLevel**: The `--validate`
 flag is combined with `--depth 3`; the combined output contains `###` (heading at depth 3) and
 the tool exits with code 0. This scenario is tested by

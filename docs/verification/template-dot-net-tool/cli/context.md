@@ -15,7 +15,8 @@ N/A - standard test environment.
 
 - All unit tests pass with zero failures.
 - All flag properties are correctly set for each recognized argument.
-- `ArgumentException` is thrown for all unknown or malformed arguments.
+- `ArgumentException` is thrown for all unknown or malformed arguments, including an option of
+  the tool given in place of a required value, and its message has no parameter-name suffix.
 - `ExitCode` is 1 after `WriteError` is called and 0 otherwise.
 - Silent mode suppresses console output but does not affect the log file.
 
@@ -64,6 +65,26 @@ created and contains the test message. This scenario is tested by
 **Context_Create_UnknownArgument_ThrowsArgumentException**: `Context.Create` is called with
 `["--unknown"]`; an `ArgumentException` containing "Unsupported argument" is thrown. This
 scenario is tested by `Context_Create_UnknownArgument_ThrowsArgumentException`.
+
+**Context_Create_UnknownArgument_MessageHasNoParameterName**: `Context.Create` is called with
+`["--unknown"]`; the `ArgumentException` message is exactly `Unsupported argument '--unknown'`,
+with no `(Parameter 'args')` suffix. This scenario is tested by
+`Context_Create_UnknownArgument_MessageHasNoParameterName`.
+
+**Context_Create_LogFlag_FollowedByOption_ThrowsArgumentException**: `Context.Create` is called
+with `["--log", "--silent"]`; the option `--silent` is not taken as the file name, and an
+`ArgumentException` with the message `--log requires a filename argument` is thrown. This
+scenario is tested by `Context_Create_LogFlag_FollowedByOption_ThrowsArgumentException`.
+
+**Context_Create_ResultsFlag_FollowedByOption_ThrowsArgumentException**: `Context.Create` is
+called with `["--results", "--validate"]`; an `ArgumentException` with the message
+`--results requires a results filename argument` is thrown. This scenario is tested by
+`Context_Create_ResultsFlag_FollowedByOption_ThrowsArgumentException`.
+
+**Context_Create_ResultsFlag_DashPrefixedValue_SetsResultsFile**: `Context.Create` is called
+with `["--results", "-results.trx"]`; a value that starts with `-` but is not an option of the
+tool is accepted, and `ResultsFile` equals `"-results.trx"`. This scenario is tested by
+`Context_Create_ResultsFlag_DashPrefixedValue_SetsResultsFile`.
 
 **Context_Create_LogFlag_WithoutValue_ThrowsArgumentException**: `Context.Create` is called
 with `["--log"]` (value missing); an `ArgumentException` is thrown. This scenario is tested by

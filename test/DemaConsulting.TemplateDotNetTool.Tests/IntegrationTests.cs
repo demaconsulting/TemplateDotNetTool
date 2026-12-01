@@ -350,6 +350,38 @@ public class IntegrationTests
     }
 
     /// <summary>
+    ///     Test that an option of the tool given as the --log value is a missing-value error, not a file name.
+    /// </summary>
+    [Fact]
+    public void TemplateDotNetTool_LogFlag_FollowedByOption_ReportsMissingValue()
+    {
+        // Arrange: an empty working folder, so a stray file named '--silent' would be visible
+        var workDir = Path.Combine(Path.GetTempPath(), $"integration_test_{Guid.NewGuid()}");
+        Directory.CreateDirectory(workDir);
+
+        try
+        {
+            // Act: run the tool with another option where the log file name belongs
+            var exitCode = Runner.RunInDirectory(
+                out var output,
+                workDir,
+                "dotnet",
+                _dllPath,
+                "--log",
+                "--silent");
+
+            // Assert: exit code 1, the plain missing-value message, and no file created
+            Assert.Equal(1, exitCode);
+            Assert.Equal("Error: --log requires a filename argument", output.Trim());
+            Assert.Empty(Directory.GetFileSystemEntries(workDir));
+        }
+        finally
+        {
+            Directory.Delete(workDir, true);
+        }
+    }
+
+    /// <summary>
     ///     Test that validate with depth flag outputs headings at the specified depth.
     /// </summary>
     [Fact]
