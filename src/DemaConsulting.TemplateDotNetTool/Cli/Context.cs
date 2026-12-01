@@ -18,6 +18,8 @@
 // OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 // SOFTWARE.
 
+using DemaConsulting.TemplateDotNetTool.Utilities;
+
 namespace DemaConsulting.TemplateDotNetTool.Cli;
 
 /// <summary>
@@ -115,10 +117,19 @@ internal sealed class Context : IDisposable
     ///     Opens the log file for writing
     /// </summary>
     /// <param name="logFile">Log file path</param>
+    /// <remarks>
+    ///     The folder of the log file is created when it does not exist.
+    /// </remarks>
+    /// <exception cref="InvalidOperationException">
+    ///     Thrown when the folder cannot be created or the file cannot be opened.
+    /// </exception>
     private void OpenLogFile(string logFile)
     {
         try
         {
+            // Create the folder of the log file when it does not exist
+            PathHelpers.CreateParentDirectory(logFile);
+
             // Open with AutoFlush enabled so log entries are immediately written to disk
             // even if the application terminates unexpectedly before Dispose is called
             _logWriter = new StreamWriter(logFile, append: false) { AutoFlush = true };

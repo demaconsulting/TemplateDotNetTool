@@ -26,13 +26,15 @@ flowchart TD
     Program --> Validation
     Validation --> Program
     Validation --> PathHelpers
+    Context --> PathHelpers
 ```
 
 `Program` is the entry point. It first offers the arguments to `HelpCommand`, which answers the
 `help` command from the built-in help cards; otherwise it creates a `Context` from the `Cli`
 subsystem, dispatches to `Validation` when `--validate` is passed, and returns the exit code from
 `Context`. `Validation` calls `Program.Run` recursively to exercise the tool during self-testing,
-and uses `PathHelpers` to construct safe temporary file paths.
+and uses `PathHelpers` to construct safe temporary file paths. `Context` and `Validation` both
+use `PathHelpers` to create the folder of an output file before writing it.
 
 ## External Interfaces
 
@@ -81,9 +83,10 @@ and uses `PathHelpers` to construct safe temporary file paths.
 - *Type*: File.
 - *Role*: Provider.
 - *Contract*: When `--log <file>` is supplied, all `Context.WriteLine` and `Context.WriteError`
-  output is written to the file regardless of `--silent`. The file is truncated at open.
-- *Constraints*: The path must be writable; failure to open the file raises an
-  `InvalidOperationException` and causes exit code 1.
+  output is written to the file regardless of `--silent`. The file is truncated at open, and its
+  folder is created when it does not exist.
+- *Constraints*: The path must be writable; failure to create the folder or open the file raises
+  an `InvalidOperationException` and causes exit code 1.
 
 **Results File**: Optional self-validation results file.
 
@@ -91,8 +94,10 @@ and uses `PathHelpers` to construct safe temporary file paths.
 - *Role*: Provider.
 - *Contract*: When `--results <file>` is supplied alongside `--validate`, self-validation results
   are serialized to the file. Extension `.trx` selects MSTest TRX format; `.xml` selects JUnit
-  XML format.
+  XML format. The folder of the file is created when it does not exist.
 - *Constraints*: Any other extension causes an error message and exit code 1; no file is written.
+  A folder that cannot be created, or a file that cannot be written, is reported through
+  `Context.WriteError` and causes exit code 1.
 
 ## Dependencies
 
@@ -137,3 +142,5 @@ N/A - not a safety-classified software item.
   close any open log file handle.
 - Path safety: all caller-supplied path components are validated by `PathHelpers.SafePathCombine`
   before file-system use.
+- Output folders: every output file path is passed to `PathHelpers.CreateParentDirectory`
+  before the file is written, so a missing folder is created the same way for every output.

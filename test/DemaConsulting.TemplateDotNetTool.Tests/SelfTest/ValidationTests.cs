@@ -150,6 +150,35 @@ public class ValidationTests
     }
 
     /// <summary>
+    ///     Test that Run writes the results file into a folder that does not exist yet.
+    /// </summary>
+    [Fact]
+    public void Validation_Run_WithResultsFileInMissingFolder_WritesFile()
+    {
+        // Arrange: a TRX path below a folder that does not exist
+        var rootDir = Path.Combine(Path.GetTempPath(), $"validation_test_{Guid.NewGuid()}");
+        var trxFile = Path.Combine(rootDir, "results", "validation.trx");
+        try
+        {
+            using var context = Context.Create(["--silent", "--results", trxFile]);
+
+            // Act: run validation with the results file in the missing folder
+            Validation.Run(context);
+
+            // Assert: the folder and the TRX file were created, and no error was reported
+            Assert.Contains("<TestRun", File.ReadAllText(trxFile));
+            Assert.Equal(0, context.ExitCode);
+        }
+        finally
+        {
+            if (Directory.Exists(rootDir))
+            {
+                Directory.Delete(rootDir, true);
+            }
+        }
+    }
+
+    /// <summary>
     ///     Test that Run writes a valid JUnit XML file when the results path ends with .xml.
     /// </summary>
     [Fact]

@@ -33,6 +33,7 @@ sections:
                   enabling integration with CI/CD systems that process MSTest output.
                 tests:
                   - Validation_Run_WithTrxResultsFile_WritesTrxFile
+                  - Validation_Run_WithResultsFileInMissingFolder_WritesFile
 
               - id: Template-Validation-XmlResults
                 title: >-

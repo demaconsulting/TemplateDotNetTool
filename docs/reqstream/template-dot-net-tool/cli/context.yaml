@@ -70,6 +70,7 @@ sections:
                 tests:
                   - Context_Create_LogFlag_OpensLogFile
                   - Context_WriteError_WritesToLogFile
+                  - Context_Create_LogFlag_MissingFolder_CreatesLogFile
 
               - id: Template-Context-Silent
                 title: The Context class shall suppress console output when the silent flag is set.
@@ -105,3 +106,4 @@ sections:
                   compliance workflows.
                 tests:
                   - Context_Create_LogFlag_InvalidPath_ThrowsInvalidOperationException
+                  - Context_Create_LogFlag_FolderCannotBeCreated_ThrowsInvalidOperationException

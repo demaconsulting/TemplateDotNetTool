@@ -557,6 +557,57 @@ public class ContextTests
         // Act & Assert
         Assert.Throws<InvalidOperationException>(() => Context.Create(["--log", invalidLogPath]));
     }
+
+    /// <summary>
+    ///     Test that --log creates the folder of the log file when it does not exist.
+    /// </summary>
+    [Fact]
+    public void Context_Create_LogFlag_MissingFolder_CreatesLogFile()
+    {
+        // Arrange: a log file path below a folder that does not exist
+        var rootDir = Path.Combine(Path.GetTempPath(), $"context_test_{Guid.NewGuid()}");
+        var logFile = Path.Combine(rootDir, "missing", "output.log");
+        try
+        {
+            // Act: open the log and write to it
+            using (var context = Context.Create(["--log", logFile]))
+            {
+                context.WriteLine("Test message");
+            }
+
+            // Assert: the folder and the log file were created
+            Assert.Contains("Test message", File.ReadAllText(logFile));
+        }
+        finally
+        {
+            if (Directory.Exists(rootDir))
+            {
+                Directory.Delete(rootDir, true);
+            }
+        }
+    }
+
+    /// <summary>
+    ///     Test that --log reports an InvalidOperationException when the folder of the log file cannot be created.
+    /// </summary>
+    [Fact]
+    public void Context_Create_LogFlag_FolderCannotBeCreated_ThrowsInvalidOperationException()
+    {
+        // Arrange: a file that stands where the folder of the log file must be
+        var blockingFile = Path.Combine(Path.GetTempPath(), $"context_test_{Guid.NewGuid()}.txt");
+        File.WriteAllText(blockingFile, "not a folder");
+        try
+        {
+            // Act & Assert: the usual log-open error is reported
+            var exception = Assert.Throws<InvalidOperationException>(() =>
+                Context.Create(["--log", Path.Combine(blockingFile, "output.log")]));
+            Assert.StartsWith("Failed to open log file", exception.Message);
+        }
+        finally
+        {
+            File.Delete(blockingFile);
+        }
+    }
 }
 
 

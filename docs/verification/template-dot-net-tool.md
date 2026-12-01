@@ -29,6 +29,7 @@ combinations. Temporary files and directories are created and cleaned up within 
 - Exit code 0 is returned for all valid invocations.
 - Exit code non-zero is returned for all invalid argument combinations.
 - Results files are created at the specified paths when `--results` is used with `--validate`.
+- Missing folders of `--log` and `--results` files are created.
 - Silent mode (`--silent`) produces empty combined output.
 - The `help` command lists the topics with exit code 0, and exits with code 2 for an unknown
   topic.
@@ -74,6 +75,16 @@ output that also appears in the combined console output. This scenario is tested
 (`--unknown`) is passed; the tool exits with a non-zero code and the combined output contains
 an error message identifying the unknown argument. This scenario is tested by
 `TemplateDotNetTool_UnknownArgument_Provided_ReturnsError`.
+
+**TemplateDotNetTool_OutputFiles_MissingFolder_CreatesFolders**: The `--validate` flag is
+combined with `--log` and `--results` paths below folders that do not exist; the tool exits
+with code 0, and the log file and the TRX file are written into the newly created folders. This
+scenario is tested by `TemplateDotNetTool_OutputFiles_MissingFolder_CreatesFolders`.
+
+**TemplateDotNetTool_LogFlag_FolderCannotBeCreated_ReportsError**: The `--log` path names a
+folder that is an existing file; the tool exits with code 1 and the combined output is a single
+`Error: Failed to open log file ...` line with no `Unexpected error`. This scenario is tested by
+`TemplateDotNetTool_LogFlag_FolderCannotBeCreated_ReportsError`.
 
 **TemplateDotNetTool_LogFlag_FollowedByOption_ReportsMissingValue**: The arguments
 `--log --silent` are passed in an empty working folder; the tool exits with code 1, the

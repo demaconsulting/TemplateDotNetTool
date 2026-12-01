@@ -109,7 +109,7 @@ templatetool --validate --results results.trx
 The `--result` option is an accepted alias for `--results`.
 
 The results file format is determined by the file extension: `.trx` for TRX (MSTest) format,
-or `.xml` for JUnit format.
+or `.xml` for JUnit format. The folder of the results file is created when it does not exist.
 
 ### Heading Depth
 
@@ -169,6 +169,9 @@ Write output to a log file:
 ```bash
 templatetool --log output.log
 ```
+
+The folder of the log file is created when it does not exist, for example with
+`--log artifacts/logs/tool.log`.
 
 ## Error Handling
 

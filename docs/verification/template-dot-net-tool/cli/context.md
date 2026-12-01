@@ -2,8 +2,9 @@
 
 #### Verification Approach
 
-`Context` is verified with unit tests defined in `ContextTests.cs`. Because `Context` depends
-only on .NET BCL types (`Console`, `StreamWriter`), no mocking or test doubles are required.
+`Context` is verified with unit tests defined in `ContextTests.cs`. `Context` depends on .NET
+BCL types (`Console`, `StreamWriter`) and on `PathHelpers` for creating the log folder; these
+are used as they are, so no mocking or test doubles are required.
 Tests call `Context.Create` with controlled argument arrays, inspect the resulting properties
 and exit codes, and verify output written to captured streams.
 
@@ -156,3 +157,14 @@ scenario is tested by `Context_WriteError_WritesToLogFile`.
 `Context.Create` is called with `["--log", "/invalid/\x00path.log"]`; an
 `InvalidOperationException` is thrown because the log file cannot be opened. This
 scenario is tested by `Context_Create_LogFlag_InvalidPath_ThrowsInvalidOperationException`.
+
+**Context_Create_LogFlag_MissingFolder_CreatesLogFile**: `Context.Create` is called with a
+`--log` path below a folder that does not exist, and `WriteLine` is called; the folder is
+created and the log file contains the message. This scenario is tested by
+`Context_Create_LogFlag_MissingFolder_CreatesLogFile`.
+
+**Context_Create_LogFlag_FolderCannotBeCreated_ThrowsInvalidOperationException**:
+`Context.Create` is called with a `--log` path whose folder name is taken by an existing file;
+an `InvalidOperationException` whose message starts with `Failed to open log file` is thrown.
+This scenario is tested by
+`Context_Create_LogFlag_FolderCannotBeCreated_ThrowsInvalidOperationException`.

@@ -48,6 +48,11 @@ whose `ResultsFile` points to a temporary `.trx` path; a file is created at the 
 and it contains a `<TestRun` XML element. This scenario is tested by
 `Validation_Run_WithTrxResultsFile_WritesTrxFile`.
 
+**Validation_Run_WithResultsFileInMissingFolder_WritesFile**: `Validation.Run` is called with a
+context whose `ResultsFile` is a `.trx` path below a folder that does not exist; the folder is
+created, the file contains a `<TestRun` XML element, and `context.ExitCode` is 0. This scenario
+is tested by `Validation_Run_WithResultsFileInMissingFolder_WritesFile`.
+
 **Validation_Run_WithXmlResultsFile_WritesXmlFile**: `Validation.Run` is called with a context
 whose `ResultsFile` points to a temporary `.xml` path; a file is created at the specified path
 and it contains a `<testsuites` XML element. This scenario is tested by
