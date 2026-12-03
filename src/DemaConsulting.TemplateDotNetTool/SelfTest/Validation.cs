@@ -336,7 +336,10 @@ internal static class Validation
             File.WriteAllText(context.ResultsFile, content);
             context.WriteLine($"Results written to {context.ResultsFile}");
         }
-        // Generic catch is justified here as a top-level handler to log file write errors
+        // Generic catch is justified here as a top-level handler that reports any failure to write the
+        // results file as an 'Error:' line with exit code 1. Expected exceptions from
+        // PathHelpers.CreateParentDirectory and the write are IOException, UnauthorizedAccessException,
+        // NotSupportedException, and ArgumentException (a malformed path, such as one with a NUL character).
         catch (Exception ex)
         {
             context.WriteError($"Error: Failed to write results file: {ex.Message}");

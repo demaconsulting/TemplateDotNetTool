@@ -244,6 +244,67 @@ public class ProgramTests
     }
 
     /// <summary>
+    ///     Test that Main reports a malformed log path (a NUL character) as one 'Error:' line with exit code 1.
+    /// </summary>
+    [Fact]
+    public void Program_Main_LogPathWithNulCharacter_ReportsErrorAndReturnsOne()
+    {
+        // Arrange: a log path that is not a valid path on any platform; capture stderr
+        var logFile = Path.Combine(Path.GetTempPath(), "bad\0name.log");
+        var originalError = Console.Error;
+        try
+        {
+            using var errWriter = new StringWriter();
+            Console.SetError(errWriter);
+
+            // Act: invoke Main with the malformed log path
+            var result = Program.Main(["--log", logFile]);
+
+            // Assert: the ArgumentException of the malformed path is an expected error, not a crash
+            var error = errWriter.ToString().Trim();
+            Assert.Equal(1, result);
+            Assert.StartsWith("Error: Failed to open log file", error, StringComparison.Ordinal);
+            Assert.Single(error.Split('\n'));
+        }
+        finally
+        {
+            Console.SetError(originalError);
+        }
+    }
+
+    /// <summary>
+    ///     Test that Main reports a malformed results path (a NUL character) as an 'Error:' line with exit code 1.
+    /// </summary>
+    [Fact]
+    public void Program_Main_ResultsPathWithNulCharacter_ReportsErrorAndReturnsOne()
+    {
+        // Arrange: a results path that is not a valid path on any platform; capture stdout and stderr
+        var resultsFile = Path.Combine(Path.GetTempPath(), "bad\0name.trx");
+        var originalOut = Console.Out;
+        var originalError = Console.Error;
+        try
+        {
+            using var outWriter = new StringWriter();
+            using var errWriter = new StringWriter();
+            Console.SetOut(outWriter);
+            Console.SetError(errWriter);
+
+            // Act: invoke Main to run self-validation and write its results to the malformed path
+            var result = Program.Main(["--validate", "--results", resultsFile]);
+
+            // Assert: the self-validation ran, and the failed write is reported as an error with exit code 1
+            Assert.Equal(1, result);
+            Assert.Contains("Total Tests:", outWriter.ToString(), StringComparison.Ordinal);
+            Assert.StartsWith("Error: Failed to write results file:", errWriter.ToString().Trim(), StringComparison.Ordinal);
+        }
+        finally
+        {
+            Console.SetOut(originalOut);
+            Console.SetError(originalError);
+        }
+    }
+
+    /// <summary>
     ///     Test that the classification used by Main's expected-error catch includes every argument, file, and
     ///     data failure type.
     /// </summary>
@@ -264,6 +325,7 @@ public class ProgramTests
             new FileNotFoundException("message"),
             new DirectoryNotFoundException("message"),
             new UnauthorizedAccessException("message"),
+            new NotSupportedException("message"),
             new FormatException("message"),
             new InvalidDataException("message")
         ];

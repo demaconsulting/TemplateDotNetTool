@@ -151,4 +151,7 @@ N/A - not a safety-classified software item.
 - Path safety: all caller-supplied path components are validated by `PathHelpers.SafePathCombine`
   before file-system use.
 - Output folders: every output file path is passed to `PathHelpers.CreateParentDirectory`
-  before the file is written, so a missing folder is created the same way for every output.
+  before the file is written, so a missing folder is created the same way for every output. Each
+  caller reports the failures of that call and of the write (`IOException`,
+  `UnauthorizedAccessException`, `NotSupportedException`, and `ArgumentException` for a malformed
+  path, such as one with a NUL character) as an expected `Error:` with exit code 1.

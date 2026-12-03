@@ -109,9 +109,10 @@ internal static class Program
     /// <param name="ex">The exception that reached <see cref="Main"/>. Must not be null.</param>
     /// <returns>
     ///     <see langword="true"/> for argument and operation errors, file-system errors
-    ///     (<see cref="IOException"/> and its subclasses, <see cref="UnauthorizedAccessException"/>), and
-    ///     bad-data errors (<see cref="FormatException"/>, <see cref="InvalidDataException"/>);
-    ///     otherwise <see langword="false"/>.
+    ///     (<see cref="IOException"/> and its subclasses, <see cref="UnauthorizedAccessException"/>,
+    ///     <see cref="NotSupportedException"/> for an unsupported path format), and bad-data errors
+    ///     (<see cref="FormatException"/>, <see cref="InvalidDataException"/>); otherwise
+    ///     <see langword="false"/>.
     /// </returns>
     /// <remarks>
     ///     These failures come from what the user supplied (arguments, files, data), so a one-line
@@ -125,6 +126,7 @@ internal static class Program
             or InvalidOperationException
             or IOException
             or UnauthorizedAccessException
+            or NotSupportedException
             or FormatException
             or InvalidDataException;
 

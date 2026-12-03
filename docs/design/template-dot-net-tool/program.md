@@ -38,7 +38,8 @@ and returns `context.ExitCode`. Catches any exception for which `IsExpectedError
 - *Parameters*: `Exception ex` — the exception; not null.
 - *Returns*: `bool` — true for `ArgumentException`, `InvalidOperationException`, `IOException`
   (and its subclasses, such as `FileNotFoundException`), `UnauthorizedAccessException`,
-  `FormatException`, and `InvalidDataException`; false otherwise.
+  `NotSupportedException` (an unsupported path format), `FormatException`, and
+  `InvalidDataException`; false otherwise.
 - *Preconditions*: None.
 - *Postconditions*: None; the method has no side effects.
 

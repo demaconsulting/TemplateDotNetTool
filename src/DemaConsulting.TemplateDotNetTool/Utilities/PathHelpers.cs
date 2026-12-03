@@ -83,10 +83,13 @@ internal static class PathHelpers
     /// </remarks>
     /// <exception cref="ArgumentNullException">Thrown when <paramref name="filePath"/> is <see langword="null"/>.</exception>
     /// <exception cref="ArgumentException">
-    ///     Thrown when <paramref name="filePath"/> is empty, only white space, or not a valid path.
+    ///     Thrown when <paramref name="filePath"/> is empty, only white space, or not a valid path (for example
+    ///     a path that contains a NUL character).
     /// </exception>
+    /// <exception cref="NotSupportedException">Thrown when <paramref name="filePath"/> has an unsupported format.</exception>
     /// <exception cref="IOException">
-    ///     Thrown when the folder cannot be created, for example because a file has the folder's name.
+    ///     Thrown when the folder cannot be created, for example because a file has the folder's name, or when
+    ///     the path is too long (<see cref="PathTooLongException"/>).
     /// </exception>
     /// <exception cref="UnauthorizedAccessException">Thrown when the caller may not create the folder.</exception>
     internal static void CreateParentDirectory(string filePath)
