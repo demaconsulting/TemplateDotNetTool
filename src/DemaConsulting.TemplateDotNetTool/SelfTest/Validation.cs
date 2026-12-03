@@ -85,10 +85,15 @@ internal static class Validation
     }
 
     /// <summary>
+    ///     Minimum width of the name column of the validation information table.
+    /// </summary>
+    private const int MinimumNameWidth = 19;
+
+    /// <summary>
     ///     Minimum width of the value column of the validation information table.
     /// </summary>
     /// <remarks>
-    ///     Typical values fit in 50 characters; a longer value widens the whole column so every row
+    ///     Typical values fit in 50 characters; a longer value widens the whole column so every line
     ///     of the table keeps the same width.
     /// </remarks>
     private const int MinimumValueWidth = 50;
@@ -103,7 +108,7 @@ internal static class Validation
         context.WriteLine($"{heading} DEMA Consulting Template DotNet Tool");
         context.WriteLine("");
 
-        // Collect the rows first so the value column can be as wide as the longest value
+        // Collect the rows first so each column can be as wide as its longest entry
         (string Name, string Value)[] rows =
         [
             ("Tool Version", Program.Version),
@@ -112,17 +117,47 @@ internal static class Validation
             ("DotNet Runtime", RuntimeInformation.FrameworkDescription),
             ("Time Stamp", $"{DateTime.UtcNow:yyyy-MM-dd HH:mm:ss} UTC")
         ];
-        var width = Math.Max(MinimumValueWidth, rows.Max(row => row.Value.Length));
-
-        // Write the table with every value padded to the same column width
-        context.WriteLine($"| Information         | {"Value".PadRight(width)} |");
-        context.WriteLine($"| :------------------ | :{new string('-', width - 1)} |");
-        foreach (var (name, value) in rows)
+        foreach (var line in FormatInformationTable(rows))
         {
-            context.WriteLine($"| {name,-19} | {value.PadRight(width)} |");
+            context.WriteLine(line);
         }
 
         context.WriteLine("");
+    }
+
+    /// <summary>
+    ///     Formats the validation information table as Markdown lines of one width.
+    /// </summary>
+    /// <remarks>
+    ///     The header, the separator, and every row are padded from the same two column widths: each
+    ///     column is as wide as its minimum or its longest entry (including the header text), whichever
+    ///     is larger.
+    /// </remarks>
+    /// <param name="rows">The name and value of each row of the table.</param>
+    /// <returns>The header line, the separator line, and one line per row.</returns>
+    /// <exception cref="ArgumentNullException">Thrown when <paramref name="rows"/> is null.</exception>
+    internal static IReadOnlyList<string> FormatInformationTable(IReadOnlyList<(string Name, string Value)> rows)
+    {
+        ArgumentNullException.ThrowIfNull(rows);
+
+        // Compute each column width once, from the header text and every row
+        const string nameHeader = "Information";
+        const string valueHeader = "Value";
+        var nameWidth = Math.Max(
+            MinimumNameWidth,
+            Math.Max(nameHeader.Length, rows.Select(row => row.Name.Length).DefaultIfEmpty(0).Max()));
+        var valueWidth = Math.Max(
+            MinimumValueWidth,
+            Math.Max(valueHeader.Length, rows.Select(row => row.Value.Length).DefaultIfEmpty(0).Max()));
+
+        // Build the header, separator, and rows from the same widths
+        var lines = new List<string>(rows.Count + 2)
+        {
+            $"| {nameHeader.PadRight(nameWidth)} | {valueHeader.PadRight(valueWidth)} |",
+            $"| :{new string('-', nameWidth - 1)} | :{new string('-', valueWidth - 1)} |"
+        };
+        lines.AddRange(rows.Select(row => $"| {row.Name.PadRight(nameWidth)} | {row.Value.PadRight(valueWidth)} |"));
+        return lines;
     }
 
     /// <summary>

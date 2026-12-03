@@ -22,6 +22,7 @@ sections:
                 tests:
                   - Validation_Run_WithSilentContext_PrintsSummary
                   - Validation_Run_InformationTable_AllRowsHaveSameWidth
+                  - Validation_FormatInformationTable_LongEntries_AllLinesHaveSameWidth
                   - Validation_Run_WithSilentContext_ExitCodeIsZero
 
               - id: Template-Validation-TrxResults

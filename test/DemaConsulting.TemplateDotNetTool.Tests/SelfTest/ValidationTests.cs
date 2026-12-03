@@ -105,6 +105,32 @@ public class ValidationTests
     }
 
     /// <summary>
+    ///     Test that the information table keeps one width when a name or value is longer than its
+    ///     column minimum.
+    /// </summary>
+    [Fact]
+    public void Validation_FormatInformationTable_LongEntries_AllLinesHaveSameWidth()
+    {
+        // Arrange: one name longer than the 19-character minimum and one value longer than 50
+        (string Name, string Value)[] rows =
+        [
+            ("Short", "value"),
+            ("A Name Longer Than The Column", new string('x', 80))
+        ];
+
+        // Act: format the table
+        var lines = Validation.FormatInformationTable(rows);
+
+        // Assert: header, separator, and both rows share one width, wide enough for the long entries
+        Assert.Equal(4, lines.Count);
+        Assert.All(lines, line => Assert.Equal(lines[0].Length, line.Length));
+        Assert.StartsWith("| Information ", lines[0], StringComparison.Ordinal);
+        Assert.StartsWith("| :", lines[1], StringComparison.Ordinal);
+        Assert.Contains("| A Name Longer Than The Column |", lines[3], StringComparison.Ordinal);
+        Assert.Contains(new string('x', 80), lines[3], StringComparison.Ordinal);
+    }
+
+    /// <summary>
     ///     Test that Run exits with code zero when all self-validation tests pass.
     /// </summary>
     [Fact]

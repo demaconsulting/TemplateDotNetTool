@@ -12,8 +12,9 @@ tool's requirements; it verifies that the tool behaves correctly in the deployme
 #### Data Model
 
 `Validation` holds no instance state. The class is `internal static`; all state is local to
-`Run` and the private test methods. **MinimumValueWidth**: `int` constant (50) — the minimum
-width of the value column of the information table.
+`Run` and the private test methods. **MinimumNameWidth**: `int` constant (19) — the minimum
+width of the name column of the information table. **MinimumValueWidth**: `int` constant (50) —
+the minimum width of the value column of the information table.
 
 #### Key Methods
 
@@ -35,10 +36,20 @@ totals (using `WriteError` if any tests failed), and calls `WriteResultsFile` if
 - *Parameters*: `Context context` — the output channel and heading depth.
 - *Returns*: `void`.
 
-Writes a heading at `context.HeadingDepth`, then a two-column Markdown table of the tool
-version, machine name, OS version, .NET runtime, and UTC time stamp. The value column is
-`MinimumValueWidth` (50) characters wide, or as wide as the longest value when one is longer,
-and every value is padded to that width so all rows of the table have the same width.
+Writes a heading at `context.HeadingDepth`, then the lines that `FormatInformationTable` returns
+for the tool version, machine name, OS version, .NET runtime, and UTC time stamp.
+
+**FormatInformationTable**: Formats the information table as Markdown lines of one width.
+
+- *Parameters*: `IReadOnlyList<(string Name, string Value)> rows` — the name and value of each row.
+- *Returns*: `IReadOnlyList<string>` — the header line, the separator line, and one line per row.
+- *Preconditions*: `rows` is not null (`ArgumentNullException` otherwise).
+
+Computes the two column widths once: the name column is `MinimumNameWidth` (19) characters wide
+and the value column `MinimumValueWidth` (50), or as wide as the longest entry of that column
+(including its header text, `Information` or `Value`) when one is longer. The header, the
+separator, and every row are padded from these same widths, so every line of the table has the
+same width. The method is `internal` so that the tests can format a table with long entries.
 
 **RunVersionTest**: Verifies that `--version` produces a version string.
 
