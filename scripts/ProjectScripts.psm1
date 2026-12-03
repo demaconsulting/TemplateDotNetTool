@@ -14,7 +14,6 @@
 #   small and their scoping contract is identical everywhere:
 #     - usage text and scope-argument validation (no arguments is an error, -All excludes the rest)
 #     - changed-file discovery (merge-base with a base reference, plus uncommitted files)
-#     - Python virtual environment setup for yamllint and yamlfix
 #     - MSBuild property pass-through (-Property Name=Value of build.ps1)
 #     - dotnet format scoping and ReviewMark pattern building
 #     - the .NET project graph: ProjectReference closure, linked items, and short project names with aliases
@@ -277,111 +276,6 @@ function Get-DotnetFormatScope {
         Run     = $projectChanged -or $csFiles.Count -gt 0
         Include = $include
     }
-}
-
-# ==============================================================================
-# PYTHON AND YAML
-# ==============================================================================
-
-function Get-VenvActivateScript {
-    <#
-    .SYNOPSIS
-        Returns the path of the virtual environment's PowerShell activation script, or $null.
-    .DESCRIPTION
-        The layout differs between Windows (.venv/Scripts) and Linux/macOS (.venv/bin).
-    #>
-    if (Test-Path ".venv/Scripts/Activate.ps1") { return ".venv/Scripts/Activate.ps1" }  # Windows
-    if (Test-Path ".venv/bin/Activate.ps1") { return ".venv/bin/Activate.ps1" }          # Linux/macOS
-    return $null
-}
-
-function Initialize-PythonVenv {
-    <#
-    .SYNOPSIS
-        Creates, activates, and populates the .venv virtual environment from pip-requirements.txt.
-    .DESCRIPTION
-        yamllint and yamlfix are Python tools; both scripts need the same environment. Returns $true
-        with the environment left active (the caller runs 'deactivate' afterwards), or $false with
-        it deactivated. -Silent hides all tool output, for fix.ps1, which must never look like a problem.
-    .PARAMETER Silent
-        Suppress the output of venv creation, activation, and pip.
-    #>
-    param([switch]$Silent)
-
-    if (-not (Test-Path ".venv")) {
-        if ($Silent) { python -m venv .venv 2>$null } else { python -m venv .venv }
-        if ($LASTEXITCODE -ne 0) { return $false }
-    }
-
-    $activateScript = Get-VenvActivateScript
-    if (-not $activateScript) { return $false }
-    if ($Silent) { & $activateScript 2>$null } else { & $activateScript }
-    if (-not (Get-Command deactivate -ErrorAction SilentlyContinue)) { return $false }
-
-    $installSucceeded = $false
-    try {
-        if ($Silent) {
-            pip install -r pip-requirements.txt --quiet --disable-pip-version-check 2>$null
-        } else {
-            pip install -r pip-requirements.txt --quiet --disable-pip-version-check
-        }
-        $installSucceeded = $LASTEXITCODE -eq 0
-        return $installSucceeded
-    }
-    finally {
-        if (-not $installSucceeded -and (Get-Command deactivate -ErrorAction SilentlyContinue)) {
-            deactivate 2>$null
-        }
-    }
-}
-
-function Convert-YamlLineEndings {
-    <#
-    .SYNOPSIS
-        Rewrites CRLF line endings in YAML files to LF (UTF-8 without a BOM).
-    .DESCRIPTION
-        yamlfix can leave CRLF endings on Windows, which yamllint then rejects and which changes
-        ReviewMark fingerprints. In a git repository the files come from 'git ls-files' (tracked plus
-        untracked files that are not ignored), so .gitignore is respected; outside one the folder tree
-        is walked instead. Vendored and generated folders are skipped either way.
-    .PARAMETER Path
-        Optional files or folders to limit the run to (for example the changed YAML files of
-        'fix.ps1 -Changed'). When omitted or empty, every YAML file in the repository is processed.
-    #>
-    param([string[]]$Path)
-
-    $utf8NoBom = New-Object System.Text.UTF8Encoding($false)
-    $excluded = '(^|/)(\.git|node_modules|\.venv|thirdparty|third-party|3rd-party|\.agent-logs|generated)/'
-    $limit = @($Path | Where-Object { $_ })
-
-    # Enumerate through git when possible; $null means git could not be used
-    $files = $null
-    if (Get-Command git -ErrorAction SilentlyContinue) {
-        git rev-parse --is-inside-work-tree > $null 2>&1
-        if ($LASTEXITCODE -eq 0) {
-            $listed = @(git -c core.quotePath=false --literal-pathspecs ls-files --cached --others --exclude-standard -- @limit)
-            if ($LASTEXITCODE -eq 0) { $files = $listed }
-        }
-    }
-    if ($null -eq $files) {
-        $root = if ($limit.Count -gt 0) { $limit } else { '.' }
-        $files = @(Get-ChildItem -Path $root -Recurse -File -Include "*.yaml", "*.yml" -ErrorAction SilentlyContinue |
-                ForEach-Object { [System.IO.Path]::GetRelativePath($PWD.ProviderPath, $_.FullName) })
-    }
-
-    $files |
-        ForEach-Object { $_ -replace '\\', '/' } |
-        Where-Object { $_ -match '\.ya?ml$' -and $_ -notmatch $excluded } |
-        Sort-Object -Unique |
-        ForEach-Object { Join-Path $PWD.ProviderPath $_ } |
-        Where-Object { Test-Path -LiteralPath $_ -PathType Leaf } |
-        ForEach-Object {
-            $raw = [System.IO.File]::ReadAllText($_)
-            $fixed = $raw.Replace("`r`n", "`n")
-            if ($raw -ne $fixed) {
-                [System.IO.File]::WriteAllText($_, $fixed, $utf8NoBom)
-            }
-        }
 }
 
 # ==============================================================================
@@ -827,7 +721,7 @@ function Expand-ReferencingProjects {
 Export-ModuleMember -Function @(
     'Write-ScriptUsage', 'Test-ScopeArguments', 'Resolve-NameList',
     'Get-ChangedFiles', 'Test-AnyMatch', 'Convert-GlobToRegex', 'Get-ReviewMarkPattern', 'Get-DotnetFormatScope',
-    'Get-VenvActivateScript', 'Initialize-PythonVenv', 'Convert-YamlLineEndings', 'ConvertTo-MSBuildPropertyArgs',
+    'ConvertTo-MSBuildPropertyArgs',
     'Resolve-RepoPath', 'Get-LinkedFilePattern', 'Get-ProjectGraph', 'Get-RootProjectPrefix', 'Resolve-ProjectName', 'Get-ProjectNameList',
     'Test-BuildConfigFile', 'Test-BuildWideFile',
     'Add-ChangedProjects', 'Expand-ReferencingProjects'
