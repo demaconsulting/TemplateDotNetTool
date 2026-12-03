@@ -61,6 +61,21 @@
       }
     },
     {
+      "label": "restore tools",
+      "detail": "Restores the local dotnet tools from .config/dotnet-tools.json",
+      "command": "dotnet",
+      "type": "process",
+      "args": [
+        "tool",
+        "restore"
+      ],
+      "problemMatcher": [],
+      "presentation": {
+        "reveal": "always",
+        "panel": "shared"
+      }
+    },
+    {
       "label": "format",
       "command": "dotnet",
       "type": "process",
@@ -75,6 +90,7 @@
     },
     {
       "label": "lint markdown",
+      "dependsOn": "restore tools",
       "command": "dotnet",
       "type": "shell",
       "args": [
@@ -88,6 +104,7 @@
     },
     {
       "label": "spell check",
+      "dependsOn": "restore tools",
       "command": "dotnet",
       "type": "shell",
       "args": [
@@ -101,6 +118,7 @@
     },
     {
       "label": "lint yaml",
+      "dependsOn": "restore tools",
       "command": "dotnet",
       "type": "shell",
       "args": [
@@ -130,6 +148,8 @@
     },
     {
       "label": "verify requirements",
+      "detail": "Checks requirement coverage against the test results build.ps1 writes to artifacts/tests; evidence only CI produces is reported as missing",
+      "dependsOn": "restore tools",
       "command": "dotnet",
       "type": "shell",
       "args": [
@@ -137,7 +157,7 @@
         "--requirements",
         "requirements.yaml",
         "--tests",
-        "\"test-results/**/*.trx\"",
+        "\"artifacts/tests/**/*.trx\"",
         "--enforce"
       ],
       "problemMatcher": [],
