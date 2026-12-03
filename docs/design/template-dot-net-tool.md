@@ -107,9 +107,9 @@ use `PathHelpers` to create the folder of an output file before writing it.
 ## Dependencies
 
 - **DemaConsulting.TestResults**: provides `TestResults`, `TestResult`, and `TestOutcome` for
-  accumulating self-validation results.
-- **DemaConsulting.TestResults.IO**: provides `TrxSerializer` and `JUnitSerializer` for writing
-  results files.
+  accumulating self-validation results, and `TrxSerializer` and `JUnitSerializer`
+  (`DemaConsulting.TestResults.IO`) for writing results files (see *TestResults*, the OTS
+  integration design).
 - **DemaConsulting.HelpCards**: loads, validates, and serves the built-in help cards for the
   `help` command (see *HelpCards*, the OTS integration design).
 

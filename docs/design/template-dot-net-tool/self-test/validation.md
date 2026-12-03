@@ -117,10 +117,10 @@ the method returns without writing a file, causing `context.ExitCode` to return 
 - **Program** — `Program.Run` is called within each test runner to exercise the tool.
 - **PathHelpers** — `SafePathCombine` constructs log file paths inside temporary directories;
   `CreateParentDirectory` creates the folder of the results file.
-- **DemaConsulting.TestResults** — `TestResults`, `TestResult`, and `TestOutcome` types for
-  accumulating and representing self-validation results.
-- **DemaConsulting.TestResults.IO** — `TrxSerializer` and `JUnitSerializer` for serializing
-  results to `.trx` and `.xml` files.
+- **TestResults** (OTS) — `TestResults`, `TestResult`, and `TestOutcome` types for accumulating and
+  representing self-validation results, and `TrxSerializer` and `JUnitSerializer`
+  (`DemaConsulting.TestResults.IO`) for serializing them to `.trx` and `.xml` files; see
+  *TestResults*, the OTS integration design.
 
 #### Callers
 

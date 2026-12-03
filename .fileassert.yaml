@@ -1,13 +1,26 @@
 ---
 # FileAssert document validation tests for TemplateDotNetTool.
 # Tests are tagged by document group to allow per-group execution during the build pipeline.
-# Tags: build-notes, code-quality, code-review, design, verification, user-guide, requirements.
+# Tags: sonarscanner, build-notes, code-quality, code-review, design, verification, user-guide, requirements.
 #
+# NOTE: the sonarscanner test runs in the build job after the SonarScanner 'end' step and
+# provides the OTS evidence for SonarScanner, which has no self-validation.
 # NOTE: build-notes through user-guide tests provide OTS evidence for Pandoc and WeasyPrint
 # and run before ReqStream. The requirements tests run after ReqStream and validate the
 # final outputs, but do not contribute to OTS requirements evidence.
 
 tests:
+
+  # --- SONARSCANNER ANALYSIS ---
+
+  - name: SonarScanner_AnalysisSubmitted
+    description: "SonarScanner submitted the analysis of the build to SonarCloud"
+    tags: [sonarscanner]
+    files:
+      - pattern: ".sonarqube/**/report-task.txt"
+        count: 1
+        text:
+          - contains: "ceTaskId="
 
   # --- BUILD NOTES ---
 

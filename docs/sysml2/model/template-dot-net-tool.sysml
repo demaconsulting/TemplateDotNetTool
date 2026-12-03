@@ -27,5 +27,6 @@ package TemplateDotNetTool {
         part selfTest : SelfTestSubsystem;
         part utilities : UtilitiesSubsystem;
         part helpCards : HelpCards;
+        part testResults : TestResults;
     }
 }
