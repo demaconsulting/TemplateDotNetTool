@@ -279,3 +279,10 @@ reviews:
       - "docs/reqstream/ots/tools/xunit.yaml"
       - "docs/design/ots/tools/xunit.md"
       - "docs/verification/ots/tools/xunit.md"
+
+  - id: OTS-YamlLint
+    title: Review that YamlLint Provides Required Functionality
+    paths:
+      - "docs/reqstream/ots/tools/yamllint.yaml"
+      - "docs/design/ots/tools/yamllint.md"
+      - "docs/verification/ots/tools/yamllint.md"

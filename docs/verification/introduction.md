@@ -41,6 +41,7 @@ This document covers the verification design for the following software items:
 - **VersionMark** — tool-version documentation tool
 - **WeasyPrint** — HTML-to-PDF conversion tool
 - **xUnit** — unit-testing framework
+- **YamlLint** — YAML lint and auto-fix tool
 
 The following topics are out of scope:
 

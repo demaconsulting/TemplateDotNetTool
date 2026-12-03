@@ -33,3 +33,4 @@ The verification evidence of the OTS tools is in `ots/tools/`:
 - VersionMark (*versionmark.md*) — tool-version documentation tool
 - WeasyPrint (*weasyprint.md*) — HTML-to-PDF conversion tool
 - xUnit (*xunit.md*) — unit-testing framework
+- YamlLint (*yamllint.md*) — YAML lint and auto-fix tool
