@@ -147,18 +147,15 @@
       }
     },
     {
-      "label": "verify requirements",
-      "detail": "Checks requirement coverage against the test results build.ps1 writes to artifacts/tests; evidence only CI produces is reported as missing",
+      "label": "report requirements coverage",
+      "detail": "Run build.ps1 first. Writes the trace matrix of the local test results (artifacts/tests) to artifacts/generated/trace_matrix.md; no --enforce, so CI-only evidence that is missing locally does not fail it (CI enforces coverage)",
       "dependsOn": "restore tools",
-      "command": "dotnet",
-      "type": "shell",
+      "command": "pwsh",
+      "type": "process",
       "args": [
-        "reqstream",
-        "--requirements",
-        "requirements.yaml",
-        "--tests",
-        "\"artifacts/tests/**/*.trx\"",
-        "--enforce"
+        "-NoProfile",
+        "-Command",
+        "New-Item -ItemType Directory -Force artifacts/generated | Out-Null; dotnet reqstream --requirements requirements.yaml --tests 'artifacts/tests/**/*.trx' --matrix artifacts/generated/trace_matrix.md"
       ],
       "problemMatcher": [],
       "presentation": {
