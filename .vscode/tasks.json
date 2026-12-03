@@ -150,12 +150,16 @@
       "label": "report requirements coverage",
       "detail": "Run build.ps1 first. Writes the trace matrix of the local test results (artifacts/tests) to artifacts/generated/trace_matrix.md; no --enforce, so CI-only evidence that is missing locally does not fail it (CI enforces coverage)",
       "dependsOn": "restore tools",
-      "command": "pwsh",
+      "command": "dotnet",
       "type": "process",
       "args": [
-        "-NoProfile",
-        "-Command",
-        "New-Item -ItemType Directory -Force artifacts/generated | Out-Null; dotnet reqstream --requirements requirements.yaml --tests 'artifacts/tests/**/*.trx' --matrix artifacts/generated/trace_matrix.md"
+        "reqstream",
+        "--requirements",
+        "requirements.yaml",
+        "--tests",
+        "artifacts/tests/**/*.trx",
+        "--matrix",
+        "artifacts/generated/trace_matrix.md"
       ],
       "problemMatcher": [],
       "presentation": {

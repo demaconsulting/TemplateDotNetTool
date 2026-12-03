@@ -6,9 +6,10 @@ This document provides the verification evidence for the `ReqStream` OTS softwar
 
 DemaConsulting.ReqStream processes requirements.yaml and the TRX test-result files to produce a
 requirements report, justifications document, and traceability matrix. When run with `--enforce`, it
-exits with a non-zero code if any requirement lacks test evidence, making unproven requirements a
-build-breaking condition. A successful pipeline run with `--enforce` proves all requirements are
-covered and that ReqStream is functioning.
+exits with a non-zero code if any requirement lacks test evidence or is orphaned (not reachable from a
+root-tagged requirement), making unproven and unjustified requirements build-breaking conditions. A
+successful pipeline run with `--enforce` proves all requirements are covered and traced to a root, and
+that ReqStream is functioning.
 
 ### Verification Approach
 
@@ -21,9 +22,9 @@ Second, the pipeline invokes `reqstream --enforce` with `requirements.yaml` and 
 test-evidence files accumulated during the build. ReqStream generates `requirements.md`,
 `justifications.md`, and `trace_matrix.md`. If ReqStream failed or produced no output, the
 subsequent Pandoc step would fail, breaking the CI build. Additionally, `--enforce` exits
-non-zero if any requirement lacks test evidence, which would also fail the build. A passing
-CI build proves ReqStream correctly processed the project's real requirements and found
-complete test coverage.
+non-zero if any requirement lacks test evidence or is orphaned, which would also fail the build.
+A passing CI build proves ReqStream correctly processed the project's real requirements and found
+complete test coverage and no orphans.
 
 ### Test Scenarios
 
@@ -66,6 +67,17 @@ results.
 coverage.
 
 **Expected**: Exits 0; would exit non-zero if any requirement lacked coverage.
+
+**Requirement coverage**: `Template-OTS-ReqStream`.
+
+#### ReqStream_OrphanDetection
+
+**Scenario**: ReqStream self-validation runs orphan detection with `--root-tags` in three modes: a
+requirements file where one requirement is not reachable from the root-tagged requirement, first
+without and then with `--enforce`, and a file with no orphans run with `--enforce`.
+
+**Expected**: Without `--enforce` the orphan is reported as a warning and ReqStream exits 0; with
+`--enforce` the orphan is an error and ReqStream exits non-zero; with no orphans `--enforce` exits 0.
 
 **Requirement coverage**: `Template-OTS-ReqStream`.
 
