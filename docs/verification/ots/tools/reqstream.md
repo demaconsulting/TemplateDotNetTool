@@ -69,6 +69,15 @@ coverage.
 
 **Requirement coverage**: `Template-OTS-ReqStream`.
 
+#### ReqStream_OrphanDetection
+
+**Scenario**: ReqStream self-validation exercises orphan detection against requirements where one
+requirement is not reachable from a root requirement.
+
+**Expected**: Correctly identifies and reports the orphaned requirement.
+
+**Requirement coverage**: `Template-OTS-ReqStream`.
+
 #### ReqStream_Lint
 
 **Scenario**: ReqStream self-validation exercises lint mode against a requirements file with

@@ -13,7 +13,8 @@ It provides the requirements-to-test traceability evidence required for complian
 - Requirements YAML processing via the `requirements.yaml` includes chain
 - TRX test result consumption for traceability
 - Requirements, justifications, and trace-matrix report generation
-- Enforcement mode (`--enforce`) that fails the build when a requirement lacks test evidence
+- Enforcement mode (`--enforce`) that fails the build when a requirement lacks test evidence or is
+  orphaned (not reachable from a root requirement)
 - Built-in self-validation suite (`--validate`)
 
 ### Integration Pattern

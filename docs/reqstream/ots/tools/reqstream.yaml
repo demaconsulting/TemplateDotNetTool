@@ -23,4 +23,5 @@ sections:
               - ReqStream_ReportExport
               - ReqStream_TagsFiltering
               - ReqStream_EnforcementMode
+              - ReqStream_OrphanDetection
               - ReqStream_Lint
