@@ -12,4 +12,14 @@ package OtsDependencies {
             requirementFiles = ("docs/reqstream/ots/help-cards.yaml");
         }
     }
+
+    part def TestResults {
+        doc /* OTS: DemaConsulting.TestResults. */
+
+        metadata info : SoftwareInfo {
+            designFiles = ("docs/design/ots/test-results.md");
+            verificationFiles = ("docs/verification/ots/test-results.md");
+            requirementFiles = ("docs/reqstream/ots/test-results.yaml");
+        }
+    }
 }

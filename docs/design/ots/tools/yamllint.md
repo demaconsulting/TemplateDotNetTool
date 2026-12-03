@@ -18,8 +18,9 @@ and runs on .NET, so the toolchain needs no Python environment.
 ### Integration Pattern
 
 YamlLint is consumed as a dotnet tool restored from the tool manifest. `lint.ps1` runs `dotnet yamllint .`
-and fails the lint gate on any reported problem; `fix.ps1` runs `dotnet yamllint --fix` on the changed YAML
-files, or on the whole repository. The `ignore` globs of `.yamllint.yaml` exclude vendored and generated
+and fails the lint gate on any reported problem; CI never repairs files. `fix.ps1`, a local step that
+developers run before submitting a change, runs `dotnet yamllint --fix` on the changed YAML files, or on
+the whole repository. The `ignore` globs of `.yamllint.yaml` exclude vendored and generated
 YAML in both cases. Tool qualification evidence is produced in the quality-checks job by
 `dotnet yamllint --validate --results artifacts/yamllint-self-validation.trx`. Each invocation is a single
 process call with no persistent state.

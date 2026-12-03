@@ -107,9 +107,9 @@ use `PathHelpers` to create the folder of an output file before writing it.
 ## Dependencies
 
 - **DemaConsulting.TestResults**: provides `TestResults`, `TestResult`, and `TestOutcome` for
-  accumulating self-validation results.
-- **DemaConsulting.TestResults.IO**: provides `TrxSerializer` and `JUnitSerializer` for writing
-  results files.
+  accumulating self-validation results, and `TrxSerializer` and `JUnitSerializer`
+  (`DemaConsulting.TestResults.IO`) for writing results files (see *TestResults*, the OTS
+  integration design).
 - **DemaConsulting.HelpCards**: loads, validates, and serves the built-in help cards for the
   `help` command (see *HelpCards*, the OTS integration design).
 
@@ -151,4 +151,7 @@ N/A - not a safety-classified software item.
 - Path safety: all caller-supplied path components are validated by `PathHelpers.SafePathCombine`
   before file-system use.
 - Output folders: every output file path is passed to `PathHelpers.CreateParentDirectory`
-  before the file is written, so a missing folder is created the same way for every output.
+  before the file is written, so a missing folder is created the same way for every output. Each
+  caller reports the failures of that call and of the write (`IOException`,
+  `UnauthorizedAccessException`, `NotSupportedException`, and `ArgumentException` for a malformed
+  path, such as one with a NUL character) as an expected `Error:` with exit code 1.

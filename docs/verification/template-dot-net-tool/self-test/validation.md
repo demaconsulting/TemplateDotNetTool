@@ -17,7 +17,8 @@ N/A - standard test environment.
 - All unit tests pass with zero failures.
 - `Validation.Run` throws `ArgumentNullException` for a null context argument.
 - The validation summary output contains "Total Tests:", "Passed:", and "Failed:".
-- Every row of the validation information table has the same width.
+- Every line of the validation information table (header, separator, and rows) has the same
+  width, including when a name or value is longer than its column minimum.
 - `context.ExitCode` is 0 when all sub-tests pass.
 - TRX and JUnit XML result files are created with the correct XML root elements.
 - An unsupported result file extension produces no file and an error message on the context.
@@ -38,6 +39,13 @@ context (output captured separately); the summary contains "Total Tests:", "Pass
 context and a log file; the information table in the log has seven rows (header, separator, and
 five values, including the time stamp), and every row has the same width. This scenario is tested
 by `Validation_Run_InformationTable_AllRowsHaveSameWidth`.
+
+**Validation_FormatInformationTable_LongEntries_AllLinesHaveSameWidth**:
+`Validation.FormatInformationTable` is called with a name longer than the 19-character name
+minimum and an 80-character value, longer than the 50-character value minimum; the header,
+separator, and both rows have the same width and contain the long entries in full, confirming
+that the header and separator widen with the rows. This scenario is tested by
+`Validation_FormatInformationTable_LongEntries_AllLinesHaveSameWidth`.
 
 **Validation_Run_WithSilentContext_ExitCodeIsZero**: `Validation.Run` is called with a silent
 context; `context.ExitCode` is 0 after the run, confirming all sub-tests pass in the standard

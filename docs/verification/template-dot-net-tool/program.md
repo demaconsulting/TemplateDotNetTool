@@ -57,10 +57,10 @@ handled without re-throwing. This scenario is tested by
 **Program_IsExpectedError_ExpectedFailure_ReturnsTrue**: `Program.IsExpectedError` is called
 with an `ArgumentException`, `InvalidOperationException`, `IOException`,
 `FileNotFoundException`, `DirectoryNotFoundException`, `UnauthorizedAccessException`,
-`FormatException`, and `InvalidDataException`; it returns true for each. This verifies only the
-classification: these types take the expected-error catch of `Program.Main`, whose report and
-exit code are verified end to end by the two `Program_Main_*` error scenarios, because the
-template has no real input that raises the other types. This scenario is tested by
+`NotSupportedException`, `FormatException`, and `InvalidDataException`; it returns true for each.
+This verifies only the classification: these types take the expected-error catch of
+`Program.Main`, whose report and exit code are verified end to end by the `Program_Main_*` error
+scenarios, because the template has no real input that raises the other types. This scenario is tested by
 `Program_IsExpectedError_ExpectedFailure_ReturnsTrue`.
 
 **Program_IsExpectedError_UnexpectedFailure_ReturnsFalse**: `Program.IsExpectedError` is
@@ -73,6 +73,20 @@ with a `--log` path whose folder name is taken by an existing file; standard err
 line that starts with `Error: Failed to open log file` and the exit code is 1, confirming a
 file failure goes through the expected-error catch of `Main`. This scenario is tested by
 `Program_Main_WithBlockedLogFolder_ReportsErrorAndReturnsOne`.
+
+**Program_Main_LogPathWithNulCharacter_ReportsErrorAndReturnsOne**: `Program.Main` is invoked
+with a `--log` path that contains a NUL character, which is not a valid path on any platform;
+standard error holds one line that starts with `Error: Failed to open log file` and the exit
+code is 1, confirming that the `ArgumentException` of a malformed output path is reported as an
+expected error and not as a crash. This scenario is tested by
+`Program_Main_LogPathWithNulCharacter_ReportsErrorAndReturnsOne`.
+
+**Program_Main_ResultsPathWithNulCharacter_ReportsErrorAndReturnsOne**: `Program.Main` is
+invoked with `--validate` and a `--results` path that contains a NUL character; the
+self-validation summary is printed, standard error starts with
+`Error: Failed to write results file:`, and the exit code is 1, confirming the results writer
+reports a malformed output path as an expected error. This scenario is tested by
+`Program_Main_ResultsPathWithNulCharacter_ReportsErrorAndReturnsOne`.
 
 **Program_Main_WithInvalidArgs_ReportsErrorWithoutParameterName**: `Program.Main` is invoked
 with `["--invalid-argument"]`; the exit code is 1 and standard error is exactly

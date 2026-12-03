@@ -61,6 +61,21 @@
       }
     },
     {
+      "label": "restore tools",
+      "detail": "Restores the local dotnet tools from .config/dotnet-tools.json",
+      "command": "dotnet",
+      "type": "process",
+      "args": [
+        "tool",
+        "restore"
+      ],
+      "problemMatcher": [],
+      "presentation": {
+        "reveal": "always",
+        "panel": "shared"
+      }
+    },
+    {
       "label": "format",
       "command": "dotnet",
       "type": "process",
@@ -75,6 +90,7 @@
     },
     {
       "label": "lint markdown",
+      "dependsOn": "restore tools",
       "command": "dotnet",
       "type": "shell",
       "args": [
@@ -88,6 +104,7 @@
     },
     {
       "label": "spell check",
+      "dependsOn": "restore tools",
       "command": "dotnet",
       "type": "shell",
       "args": [
@@ -101,6 +118,7 @@
     },
     {
       "label": "lint yaml",
+      "dependsOn": "restore tools",
       "command": "dotnet",
       "type": "shell",
       "args": [
@@ -129,16 +147,15 @@
       }
     },
     {
-      "label": "verify requirements",
-      "command": "dotnet",
-      "type": "shell",
+      "label": "report requirements coverage",
+      "detail": "Run build.ps1 first. Writes the trace matrix of the local test results (artifacts/tests) to artifacts/generated/trace_matrix.md; no --enforce, so CI-only evidence that is missing locally does not fail it (CI enforces coverage)",
+      "dependsOn": "restore tools",
+      "command": "pwsh",
+      "type": "process",
       "args": [
-        "reqstream",
-        "--requirements",
-        "requirements.yaml",
-        "--tests",
-        "\"test-results/**/*.trx\"",
-        "--enforce"
+        "-NoProfile",
+        "-Command",
+        "New-Item -ItemType Directory -Force artifacts/generated | Out-Null; dotnet reqstream --requirements requirements.yaml --tests 'artifacts/tests/**/*.trx' --matrix artifacts/generated/trace_matrix.md"
       ],
       "problemMatcher": [],
       "presentation": {

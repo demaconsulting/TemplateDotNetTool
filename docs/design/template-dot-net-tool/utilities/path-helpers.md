@@ -64,8 +64,9 @@ callers receive exceptions directly.
 
 `CreateParentDirectory` throws `ArgumentNullException` for a null path and `ArgumentException`
 for an empty or blank path, and propagates
-`ArgumentException` (invalid path), `IOException` (for example, a file has the
-folder's name), and `UnauthorizedAccessException` from the BCL. It does not report errors
+`ArgumentException` (a malformed path, such as one with a NUL character), `NotSupportedException`
+(an unsupported path format), `IOException` (for example, a file has the folder's name, or
+`PathTooLongException`), and `UnauthorizedAccessException` from the BCL. It does not report errors
 itself; callers turn these exceptions into an `Error:` message and exit code 1.
 
 #### Dependencies

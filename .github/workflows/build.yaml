@@ -67,6 +67,18 @@ jobs:
           --validate
           --results artifacts/yamllint-self-validation.trx
 
+      - name: Run TextLint self-validation
+        run: >
+          dotnet textlint
+          --validate
+          --results artifacts/textlint-self-validation.trx
+
+      - name: Run LintMark self-validation
+        run: >
+          dotnet lintmark
+          --validate
+          --results artifacts/lintmark-self-validation.trx
+
       # === RUN QUALITY CHECKS ===
       # This section runs the linting and quality checks for the project.
       # Downstream projects: Add any additional quality check steps here.
@@ -137,7 +149,7 @@ jobs:
           JOB_ID="build-${OS_SHORT}"
           dotnet versionmark --capture --job-id "${JOB_ID}" \
             --output "artifacts/versionmark-${JOB_ID}.json" -- \
-            dotnet git dotnet-sonarscanner versionmark
+            dotnet git dotnet-sonarscanner versionmark fileassert
           echo "✓ Tool versions captured"
 
       # === CAPTURE OTS SELF-VALIDATION RESULTS ===
@@ -198,6 +210,14 @@ jobs:
           dotnet dotnet-sonarscanner
           end
           /d:sonar.token="${{ secrets.SONAR_TOKEN }}"
+
+      # SonarScanner has no self-validation: FileAssert checks that the 'end' step wrote
+      # its report-task file naming the submitted analysis task (OTS evidence).
+      - name: Assert SonarScanner analysis with FileAssert
+        run: >
+          dotnet fileassert
+          --results artifacts/fileassert-sonarscanner-${{ matrix.os }}.trx
+          sonarscanner
 
       - name: Create Dotnet Tool
         run: >
@@ -465,6 +485,17 @@ jobs:
         shell: bash
         run: mkdir -p docs/generated
 
+      # === CANVASNET SELF-VALIDATION ===
+      # Every document definition runs the CanvasNet Pandoc filter (docs/filters/canvasnet.lua),
+      # so CanvasNet self-validation runs before the first document is compiled.
+      # Downstream projects: Add any additional diagram tool self-validation steps here.
+
+      - name: Run CanvasNet self-validation
+        run: >
+          dotnet canvasnet
+          --validate
+          --results artifacts/canvasnet-self-validation.trx
+
       # === COMPILE BUILD NOTES ===
       # This section generates the Build Notes document. BuildMark and VersionMark self-validations
       # run here to co-locate their evidence with the document that depends on their output.
@@ -496,7 +527,7 @@ jobs:
           dotnet buildmark
           --build-version ${{ inputs.version }}
           --report docs/build_notes/generated/build_notes.md
-          --report-depth 1
+          --depth 1
 
       - name: Display Build Notes Report
         shell: bash
@@ -573,7 +604,7 @@ jobs:
           --sarif artifacts/csharp.sarif
           --report docs/code_quality/generated/codeql-quality.md
           --heading "Template DotNet Tool CodeQL Analysis"
-          --report-depth 1
+          --depth 1
 
       - name: Display CodeQL Quality Report
         shell: bash
@@ -592,7 +623,7 @@ jobs:
           --branch ${{ github.ref_name }}
           --token "$SONAR_TOKEN"
           --report docs/code_quality/generated/sonar-quality.md
-          --report-depth 1
+          --depth 1
 
       - name: Display SonarCloud Quality Report
         shell: bash

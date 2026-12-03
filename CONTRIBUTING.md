@@ -127,7 +127,7 @@ Note the spaces after `///` for proper indentation in summary blocks.
 
 ### Test Framework
 
-We use MSTest v4 for unit and integration tests.
+We use xUnit v3 on Microsoft.Testing.Platform for unit and integration tests.
 
 ### Test Naming Convention
 
@@ -142,9 +142,9 @@ Examples:
 ### Writing Tests
 
 - Write tests that are clear and focused
-- Use modern MSTest v4 assertions:
-  - `Assert.HasCount(expectedCount, collection)`
-  - `Assert.IsEmpty(collection)`
+- Use xUnit assertions:
+  - `Assert.Equal(expectedCount, collection.Count)` (or `Assert.Single(collection)` for exactly one item)
+  - `Assert.Empty(collection)`
   - `Assert.DoesNotContain(item, collection)`
 - Always clean up resources (use `try/finally` for console redirection)
 - Link tests to requirements in `requirements.yaml` when applicable
@@ -224,7 +224,7 @@ assembly. `Cli/HelpCommand.cs` is the only code that uses the package.
   produces (TRX, JUnit) in prose. When an example reads a file that users do not author (for example a SARIF file
   from an analyzer), keep it in the test project under `TestData/HelpExamples/`, copy it to the test output with
   `<None Update=…>` (not a second `Include`), and copy it into `invocation.WorkingDirectory` in the example-runner
-  test before running the tool. `save-as` cannot write dotfiles or `.md` names (HelpCards 0.1.0-beta.3): stage
+  test before running the tool. `save-as` cannot write dotfiles or `.md` names (HelpCards 0.1.0-beta.4): stage
   such files from `TestData` or use `.markdown`. Check that `.gitignore` does not hide staged files. Generate binary
   inputs in the test or link them from `src`. Examples that need a network, a server, or credentials are
   `kind: snippet` with `save-as`.

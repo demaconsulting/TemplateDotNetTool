@@ -12,4 +12,7 @@ package TemplateDotNetTool_Validation {
             requirementFiles = ("docs/reqstream/template-dot-net-tool/self-test/validation.yaml");
         }
     }
+
+    // Writes the self-validation results as TRX or JUnit XML files
+    dependency Validation to OtsDependencies::TestResults;
 }
