@@ -33,6 +33,7 @@ OTS items:
 - **VersionMark**: integration and usage design.
 - **WeasyPrint**: integration and usage design.
 - **xUnit**: integration and usage design.
+- **YamlLint**: integration and usage design.
 
 The following topics are out of scope:
 

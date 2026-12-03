@@ -34,6 +34,7 @@ OTS tools build, test, and document the tool but never ship. They are parts of t
 - VersionMark (*versionmark.md*) — tool-version documentation tool
 - WeasyPrint (*weasyprint.md*) — HTML-to-PDF conversion tool
 - xUnit (*xunit.md*) — unit-testing framework
+- YamlLint (*yamllint.md*) — YAML lint and auto-fix tool
 
 ## References
 

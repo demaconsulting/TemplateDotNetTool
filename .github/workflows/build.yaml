@@ -61,6 +61,12 @@ jobs:
           --validate
           --results artifacts/versionmark-self-validation-quality.trx
 
+      - name: Run YamlLint self-validation
+        run: >
+          dotnet yamllint
+          --validate
+          --results artifacts/yamllint-self-validation.trx
+
       # === RUN QUALITY CHECKS ===
       # This section runs the linting and quality checks for the project.
       # Downstream projects: Add any additional quality check steps here.

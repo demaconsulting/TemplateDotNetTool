@@ -17,6 +17,7 @@ package OtsTools {
         part versionMark : VersionMark;
         part weasyPrint : WeasyPrint;
         part xunit : xUnit;
+        part yamlLint : YamlLint;
     }
 
     part def BuildMark {
@@ -126,6 +127,16 @@ package OtsTools {
             designFiles = ("docs/design/ots/tools/xunit.md");
             verificationFiles = ("docs/verification/ots/tools/xunit.md");
             requirementFiles = ("docs/reqstream/ots/tools/xunit.yaml");
+        }
+    }
+
+    part def YamlLint {
+        doc /* OTS tool: DemaConsulting.YamlLint.Tool, YAML lint and auto-fix tool. */
+
+        metadata info : SoftwareInfo {
+            designFiles = ("docs/design/ots/tools/yamllint.md");
+            verificationFiles = ("docs/verification/ots/tools/yamllint.md");
+            requirementFiles = ("docs/reqstream/ots/tools/yamllint.yaml");
         }
     }
 }

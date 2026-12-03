@@ -101,3 +101,15 @@ sections:
         children:
           - Template-OTS-SysML2Tools-Lint
           - Template-OTS-SysML2Tools-Render
+
+      - id: Quality-YamlLinting
+        title: The repository shall rely on YamlLint to lint and auto-fix its YAML files.
+        tags: [quality]
+        justification: |
+          YAML quality enforcement depends on YamlLint's linting and fixing
+          capabilities. This grouping requirement links those OTS requirements to
+          the quality root so they participate in orphan detection without being
+          falsely reported as disconnected from tool functionality.
+        children:
+          - Template-OTS-YamlLint-Lint
+          - Template-OTS-YamlLint-Fix
