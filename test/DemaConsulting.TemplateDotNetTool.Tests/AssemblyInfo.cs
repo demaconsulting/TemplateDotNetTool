@@ -20,11 +20,15 @@
 
 namespace DemaConsulting.TemplateDotNetTool.Tests;
 
-// Tests share Console state, so they must not run in parallel.
 /// <summary>
-/// Defines the Sequential test collection.
-/// Tests in this collection are disabled from running in parallel to
-/// prevent conflicts when sharing Console state.
+///     Defines the Sequential test collection, the one collection for every test class that touches
+///     process-wide state.
 /// </summary>
+/// <remarks>
+///     A test class that replaces <c>Console.Out</c>, <c>Console.Error</c>, or <c>Console.In</c>, sets
+///     <c>Environment.ExitCode</c>, changes the current directory or an environment variable, or uses a
+///     fixed relative path must join this collection with <c>[Collection("Sequential")]</c>. Tests in it
+///     do not run in parallel with each other or with any other test.
+/// </remarks>
 [CollectionDefinition("Sequential", DisableParallelization = true)]
 public sealed class SequentialCollection { }
