@@ -43,6 +43,19 @@ containing `"subfolder/../../../etc/passwd"` is passed; an `ArgumentException` i
 rejecting the embedded traversal sequence. This scenario is tested by
 `PathHelpers_SafePathCombine_DoubleDotsInMiddle_ThrowsArgumentException`.
 
+**PathHelpers_SafePathCombine_SiblingWithSharedPrefix_ThrowsArgumentException**: A relative path
+`"../project2/file.txt"` is passed with base `"/home/user/project"`; the result names a sibling
+folder whose name starts with the base folder name, and an `ArgumentException` is thrown,
+confirming the containment check compares whole path segments rather than a bare string prefix.
+This scenario is tested by `PathHelpers_SafePathCombine_SiblingWithSharedPrefix_ThrowsArgumentException`.
+
+**PathHelpers_SafePathCombine_BaseNameInOtherCase_FollowsPlatformCaseRules**: A relative path
+`"../PROJECT/file.txt"` is passed with base `"/home/user/project"`; the result names a folder whose
+name differs from the base folder only in case. On Windows and macOS the combined path is accepted
+as the base folder itself; on other platforms an `ArgumentException` is thrown, confirming the
+containment check uses the case rules of the platform. This scenario is tested by
+`PathHelpers_SafePathCombine_BaseNameInOtherCase_FollowsPlatformCaseRules`.
+
 **PathHelpers_SafePathCombine_AbsolutePath_ThrowsArgumentException**: An absolute path is
 passed as the relative argument — Unix-style `/etc/passwd` on all platforms and Windows-style
 `C:\Windows\System32\file.txt` when running on Windows; an `ArgumentException` is thrown for

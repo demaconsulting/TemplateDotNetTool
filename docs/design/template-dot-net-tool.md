@@ -148,8 +148,8 @@ N/A - not a safety-classified software item.
   read-only thereafter.
 - Resource lifecycle: `Context` implements `IDisposable`; callers must dispose it to flush and
   close any open log file handle.
-- Path safety: all caller-supplied path components are validated by `PathHelpers.SafePathCombine`
-  before file-system use.
+- Path safety: fixed, known-relative path pieces are joined with `Path.Join` (never `Path.Combine`), and a
+  caller-supplied path component joined under a base directory is validated by `PathHelpers.SafePathCombine`.
 - Output folders: every output file path is passed to `PathHelpers.CreateParentDirectory`
   before the file is written, so a missing folder is created the same way for every output. Each
   caller reports the failures of that call and of the write (`IOException`,

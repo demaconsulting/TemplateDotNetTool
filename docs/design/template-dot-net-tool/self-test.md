@@ -36,7 +36,7 @@ The `SelfTest` subsystem contains only the `Validation` unit. When `Program.Run`
    machine name, OS description, .NET runtime description, and timestamp.
 2. A `DemaConsulting.TestResults.TestResults` object is constructed to accumulate results.
 3. Each test runner (`RunVersionTest`, `RunHelpTest`) creates a `TemporaryDirectory`, constructs
-   a log file path via `PathHelpers.SafePathCombine`, invokes `Program.Run` with controlled
+   a log file path via `Path.Join`, invokes `Program.Run` with controlled
    arguments (capturing output to the log file via `--log`), reads the log, and asserts the
    expected content is present. Pass or fail is recorded; any exception is caught and recorded
    via `HandleTestException` so execution continues with the next test.

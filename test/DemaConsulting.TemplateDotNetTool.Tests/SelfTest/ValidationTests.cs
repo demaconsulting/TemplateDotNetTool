@@ -49,7 +49,7 @@ public class ValidationTests
     public void Validation_Run_WithSilentContext_PrintsSummary()
     {
         // Arrange: setup unique log file path to capture silent context output
-        var logFile = Path.Combine(Path.GetTempPath(), $"validation_test_{Guid.NewGuid()}.log");
+        var logFile = Path.Join(Path.GetTempPath(), $"validation_test_{Guid.NewGuid()}.log");
         try
         {
             using (var context = Context.Create(["--silent", "--log", logFile]))
@@ -80,7 +80,7 @@ public class ValidationTests
     public void Validation_Run_InformationTable_AllRowsHaveSameWidth()
     {
         // Arrange: setup unique log file path to capture silent context output
-        var logFile = Path.Combine(Path.GetTempPath(), $"validation_test_{Guid.NewGuid()}.log");
+        var logFile = Path.Join(Path.GetTempPath(), $"validation_test_{Guid.NewGuid()}.log");
         try
         {
             using (var context = Context.Create(["--silent", "--log", logFile]))
@@ -153,7 +153,7 @@ public class ValidationTests
     public void Validation_Run_WithTrxResultsFile_WritesTrxFile()
     {
         // Arrange: setup TRX file path for test results output
-        var trxFile = Path.Combine(Path.GetTempPath(), $"validation_test_{Guid.NewGuid()}.trx");
+        var trxFile = Path.Join(Path.GetTempPath(), $"validation_test_{Guid.NewGuid()}.trx");
         try
         {
             using var context = Context.Create(["--silent", "--results", trxFile]);
@@ -182,8 +182,8 @@ public class ValidationTests
     public void Validation_Run_WithResultsFileInMissingFolder_WritesFile()
     {
         // Arrange: a TRX path below a folder that does not exist
-        var rootDir = Path.Combine(Path.GetTempPath(), $"validation_test_{Guid.NewGuid()}");
-        var trxFile = Path.Combine(rootDir, "results", "validation.trx");
+        var rootDir = Path.Join(Path.GetTempPath(), $"validation_test_{Guid.NewGuid()}");
+        var trxFile = Path.Join(rootDir, "results", "validation.trx");
         try
         {
             using var context = Context.Create(["--silent", "--results", trxFile]);
@@ -211,12 +211,12 @@ public class ValidationTests
     public void Validation_Run_WithResultsFolderBlockedByFile_ReportsError()
     {
         // Arrange: a file that stands where the folder of the results file must be, and a log to capture errors
-        var blockingFile = Path.Combine(Path.GetTempPath(), $"validation_test_{Guid.NewGuid()}.txt");
-        var logFile = Path.Combine(Path.GetTempPath(), $"validation_test_{Guid.NewGuid()}.log");
+        var blockingFile = Path.Join(Path.GetTempPath(), $"validation_test_{Guid.NewGuid()}.txt");
+        var logFile = Path.Join(Path.GetTempPath(), $"validation_test_{Guid.NewGuid()}.log");
         File.WriteAllText(blockingFile, "not a folder");
         try
         {
-            var trxFile = Path.Combine(blockingFile, "validation.trx");
+            var trxFile = Path.Join(blockingFile, "validation.trx");
             using (var context = Context.Create(["--silent", "--log", logFile, "--results", trxFile]))
             {
                 // Act: run validation with the results file below the blocking file
@@ -246,7 +246,7 @@ public class ValidationTests
     public void Validation_Run_WithXmlResultsFile_WritesXmlFile()
     {
         // Arrange: setup XML file path for JUnit results output
-        var xmlFile = Path.Combine(Path.GetTempPath(), $"validation_test_{Guid.NewGuid()}.xml");
+        var xmlFile = Path.Join(Path.GetTempPath(), $"validation_test_{Guid.NewGuid()}.xml");
         try
         {
             using var context = Context.Create(["--silent", "--results", xmlFile]);
@@ -275,8 +275,8 @@ public class ValidationTests
     public void Validation_Run_WithUnsupportedResultsFormat_DoesNotWriteFile()
     {
         // Arrange: setup unsupported file extension and log file to capture error output
-        var jsonFile = Path.Combine(Path.GetTempPath(), $"validation_test_{Guid.NewGuid()}.json");
-        var logFile = Path.Combine(Path.GetTempPath(), $"validation_test_{Guid.NewGuid()}.log");
+        var jsonFile = Path.Join(Path.GetTempPath(), $"validation_test_{Guid.NewGuid()}.json");
+        var logFile = Path.Join(Path.GetTempPath(), $"validation_test_{Guid.NewGuid()}.log");
         try
         {
             using (var context = Context.Create(["--silent", "--results", jsonFile, "--log", logFile]))

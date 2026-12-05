@@ -55,7 +55,7 @@ public class SelfTestSubsystemTests
     {
         // Arrange: temporary TRX file path and validation command with results output
         var tempDir = Path.GetTempPath();
-        var trxFile = Path.Combine(tempDir, $"test_{Guid.NewGuid()}.trx");
+        var trxFile = Path.Join(tempDir, $"test_{Guid.NewGuid()}.trx");
         var args = new[] { "--validate", "--silent", "--results", trxFile };
 
         try
@@ -89,7 +89,7 @@ public class SelfTestSubsystemTests
     {
         // Arrange: temporary JUnit XML file path and validation command with results output
         var tempDir = Path.GetTempPath();
-        var junitFile = Path.Combine(tempDir, $"test_{Guid.NewGuid()}.xml");
+        var junitFile = Path.Join(tempDir, $"test_{Guid.NewGuid()}.xml");
         var args = new[] { "--validate", "--silent", "--results", junitFile };
 
         try
@@ -123,8 +123,8 @@ public class SelfTestSubsystemTests
     {
         // Arrange: setup validation arguments for both TRX and JUnit result file outputs
         var tempDir = Path.GetTempPath();
-        var trxFile = Path.Combine(tempDir, $"test_{Guid.NewGuid()}.trx");
-        var junitFile = Path.Combine(tempDir, $"test_{Guid.NewGuid()}.xml");
+        var trxFile = Path.Join(tempDir, $"test_{Guid.NewGuid()}.trx");
+        var junitFile = Path.Join(tempDir, $"test_{Guid.NewGuid()}.xml");
         var trxArgs = new[] { "--validate", "--silent", "--results", trxFile };
         var junitArgs = new[] { "--validate", "--silent", "--results", junitFile };
 
@@ -179,7 +179,7 @@ public class SelfTestSubsystemTests
     {
         // Arrange: unsupported results file extension; capture stderr for error message assertion
         var tempDir = Path.GetTempPath();
-        var badFile = Path.Combine(tempDir, $"test_{Guid.NewGuid()}.bad");
+        var badFile = Path.Join(tempDir, $"test_{Guid.NewGuid()}.bad");
         var args = new[] { "--validate", "--results", badFile };
         var originalError = Console.Error;
 

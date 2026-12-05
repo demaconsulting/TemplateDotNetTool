@@ -18,11 +18,11 @@ that escapes the base directory.
 - *Type*: In-process .NET static method.
 - *Role*: Provider.
 - *Contract*: Accepts `string basePath` and `string relativePath`. Returns the combined path
-  produced by `Path.Combine(basePath, relativePath)` after verifying that the resolved result
+  produced by `Path.Join(basePath, relativePath)` after verifying that the resolved result
   remains within `basePath`. Preserves the caller's relative/absolute style in the return value.
 - *Constraints*: Throws `ArgumentNullException` for null inputs; throws `ArgumentException`
-  when the combined path escapes the base directory; may propagate `NotSupportedException` or
-  `PathTooLongException` from underlying BCL path operations.
+  when `relativePath` is rooted or the combined path escapes the base directory; may propagate
+  `NotSupportedException` or `PathTooLongException` from underlying BCL path operations.
 
 **PathHelpers.CreateParentDirectory**: Creates the folder that will hold an output file.
 
@@ -41,10 +41,9 @@ tool units or subsystems; it uses only .NET BCL types (`Path`, `Directory`,
 `ArgumentNullException`).
 
 `PathHelpers.SafePathCombine` is a pure utility method: it performs no file-system I/O, holds
-no state, and throws immediately on invalid input. All calls to `SafePathCombine` in the
-codebase originate from the `SelfTest` subsystem (`Validation`), which uses it to construct
-log and result file paths inside temporary directories created during self-validation test
-execution.
+no state, and throws immediately on invalid input. It is the helper for joining a caller-supplied
+path component under a base directory; code that joins fixed, known-relative names (such as the
+`SelfTest` subsystem's log and temporary directory paths) uses `Path.Join` directly.
 
 `PathHelpers.CreateParentDirectory` is the one place that prepares an output file path: every
 output file the tool writes (the `--log` file opened by `Context` and the `--results` file

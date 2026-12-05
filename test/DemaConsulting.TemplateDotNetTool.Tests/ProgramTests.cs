@@ -219,7 +219,7 @@ public class ProgramTests
     public void Program_Main_WithBlockedLogFolder_ReportsErrorAndReturnsOne()
     {
         // Arrange: a file that stands where the folder of the log file must be; capture stderr
-        var blockingFile = Path.Combine(Path.GetTempPath(), $"program_test_{Guid.NewGuid()}.txt");
+        var blockingFile = Path.Join(Path.GetTempPath(), $"program_test_{Guid.NewGuid()}.txt");
         File.WriteAllText(blockingFile, "not a folder");
         var originalError = Console.Error;
         try
@@ -228,7 +228,7 @@ public class ProgramTests
             Console.SetError(errWriter);
 
             // Act: invoke Main with a log file that cannot be created
-            var result = Program.Main(["--log", Path.Combine(blockingFile, "tool.log")]);
+            var result = Program.Main(["--log", Path.Join(blockingFile, "tool.log")]);
 
             // Assert: Main's expected-error catch printed one 'Error:' line and returned 1
             var error = errWriter.ToString().Trim();
@@ -250,7 +250,7 @@ public class ProgramTests
     public void Program_Main_LogPathWithNulCharacter_ReportsErrorAndReturnsOne()
     {
         // Arrange: a log path that is not a valid path on any platform; capture stderr
-        var logFile = Path.Combine(Path.GetTempPath(), "bad\0name.log");
+        var logFile = Path.Join(Path.GetTempPath(), "bad\0name.log");
         var originalError = Console.Error;
         try
         {
@@ -279,7 +279,7 @@ public class ProgramTests
     public void Program_Main_ResultsPathWithNulCharacter_ReportsErrorAndReturnsOne()
     {
         // Arrange: a results path that is not a valid path on any platform; capture stdout and stderr
-        var resultsFile = Path.Combine(Path.GetTempPath(), "bad\0name.trx");
+        var resultsFile = Path.Join(Path.GetTempPath(), "bad\0name.trx");
         var originalOut = Console.Out;
         var originalError = Console.Error;
         try

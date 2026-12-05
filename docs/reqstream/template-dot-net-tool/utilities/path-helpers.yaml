@@ -22,6 +22,8 @@ sections:
                   - PathHelpers_SafePathCombine_ValidPaths_CombinesCorrectly
                   - PathHelpers_SafePathCombine_PathTraversalWithDoubleDots_ThrowsArgumentException
                   - PathHelpers_SafePathCombine_DoubleDotsInMiddle_ThrowsArgumentException
+                  - PathHelpers_SafePathCombine_SiblingWithSharedPrefix_ThrowsArgumentException
+                  - PathHelpers_SafePathCombine_BaseNameInOtherCase_FollowsPlatformCaseRules
                   - PathHelpers_SafePathCombine_AbsolutePath_ThrowsArgumentException
                   - PathHelpers_SafePathCombine_NestedPaths_CombinesCorrectly
                   - PathHelpers_SafePathCombine_CurrentDirectoryReference_CombinesCorrectly

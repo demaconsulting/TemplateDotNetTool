@@ -33,11 +33,15 @@ internal static class PathHelpers
     /// <returns>The combined path.</returns>
     /// <remarks>
     ///     Provides a security boundary for caller-supplied path components. Stateless and thread-safe.
-    ///     Performs no file-system I/O; only string-level path normalization is applied.
+    ///     Performs no file-system I/O; only string-level path normalization is applied. The paths are
+    ///     joined with <see cref="Path.Join(string, string)"/> rather than <c>Path.Combine</c>, because
+    ///     <c>Path.Combine</c> silently discards the base when the second path is rooted; rooted
+    ///     components are instead rejected explicitly.
     /// </remarks>
     /// <exception cref="ArgumentNullException">Thrown when <paramref name="basePath"/> or <paramref name="relativePath"/> is <see langword="null"/>.</exception>
     /// <exception cref="ArgumentException">
-    ///     Thrown when the resolved combined path escapes the base directory, or when a supplied path is invalid.
+    ///     Thrown when <paramref name="relativePath"/> is rooted, when the resolved combined path escapes the
+    ///     base directory, or when a supplied path is invalid.
     /// </exception>
     /// <exception cref="NotSupportedException">Thrown when a supplied path contains an unsupported format.</exception>
     /// <exception cref="PathTooLongException">Thrown when the combined or resolved path exceeds the system-defined maximum length.</exception>
@@ -47,20 +51,34 @@ internal static class PathHelpers
         ArgumentNullException.ThrowIfNull(basePath);
         ArgumentNullException.ThrowIfNull(relativePath);
 
-        // Combine the paths (preserves the caller's relative/absolute style)
-        var combinedPath = Path.Combine(basePath, relativePath);
+        // Reject rooted components (absolute, drive-relative, or root-relative): a rooted path
+        // names a location of its own rather than one under the base directory
+        if (Path.IsPathRooted(relativePath))
+        {
+            throw new ArgumentException($"Invalid path component: {relativePath}", nameof(relativePath));
+        }
 
-        // Security check: resolve both paths to absolute form and verify the combined
-        // path is still inside the base directory. Path.GetRelativePath handles root
-        // paths, platform case-sensitivity, and directory-separator normalization natively.
+        // Join the paths (preserves the caller's relative/absolute style of the base path)
+        var combinedPath = Path.Join(basePath, relativePath);
+
+        // Security check: resolve both paths to absolute form and verify the combined path is
+        // the base directory itself or lies below it. The prefix ends in a directory separator
+        // so a sibling that merely shares the name prefix (for example "project2" next to
+        // "project") is not mistaken for a child.
         var absoluteBase = Path.GetFullPath(basePath);
         var absoluteCombined = Path.GetFullPath(combinedPath);
-        var checkRelative = Path.GetRelativePath(absoluteBase, absoluteCombined);
+        var basePrefix = Path.EndsInDirectorySeparator(absoluteBase)
+            ? absoluteBase
+            : absoluteBase + Path.DirectorySeparatorChar;
+        var comparison = OperatingSystem.IsWindows() || OperatingSystem.IsMacOS()
+            ? StringComparison.OrdinalIgnoreCase
+            : StringComparison.Ordinal;
 
-        if (string.Equals(checkRelative, "..", StringComparison.Ordinal)
-            || checkRelative.StartsWith(".." + Path.DirectorySeparatorChar, StringComparison.Ordinal)
-            || checkRelative.StartsWith(".." + Path.AltDirectorySeparatorChar, StringComparison.Ordinal)
-            || Path.IsPathRooted(checkRelative))
+        if (!string.Equals(
+                Path.TrimEndingDirectorySeparator(absoluteCombined),
+                Path.TrimEndingDirectorySeparator(absoluteBase),
+                comparison)
+            && !absoluteCombined.StartsWith(basePrefix, comparison))
         {
             throw new ArgumentException($"Invalid path component: {relativePath}", nameof(relativePath));
         }

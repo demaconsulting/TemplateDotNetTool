@@ -173,7 +173,7 @@ internal static class Validation
         try
         {
             using var tempDir = new TemporaryDirectory();
-            var logFile = PathHelpers.SafePathCombine(tempDir.DirectoryPath, "version-test.log");
+            var logFile = Path.Join(tempDir.DirectoryPath, "version-test.log");
 
             // Build command line arguments
             var args = new List<string>
@@ -245,7 +245,7 @@ internal static class Validation
         try
         {
             using var tempDir = new TemporaryDirectory();
-            var logFile = PathHelpers.SafePathCombine(tempDir.DirectoryPath, "help-test.log");
+            var logFile = Path.Join(tempDir.DirectoryPath, "help-test.log");
 
             // Build command line arguments
             var args = new List<string>
@@ -409,7 +409,7 @@ internal static class Validation
         /// </summary>
         public TemporaryDirectory()
         {
-            DirectoryPath = PathHelpers.SafePathCombine(Path.GetTempPath(), $"templatetool_validation_{Guid.NewGuid()}");
+            DirectoryPath = Path.Join(Path.GetTempPath(), $"templatetool_validation_{Guid.NewGuid()}");
 
             try
             {

@@ -565,8 +565,8 @@ public class ContextTests
     public void Context_Create_LogFlag_MissingFolder_CreatesLogFile()
     {
         // Arrange: a log file path below a folder that does not exist
-        var rootDir = Path.Combine(Path.GetTempPath(), $"context_test_{Guid.NewGuid()}");
-        var logFile = Path.Combine(rootDir, "missing", "output.log");
+        var rootDir = Path.Join(Path.GetTempPath(), $"context_test_{Guid.NewGuid()}");
+        var logFile = Path.Join(rootDir, "missing", "output.log");
         try
         {
             // Act: open the log and write to it
@@ -594,13 +594,13 @@ public class ContextTests
     public void Context_Create_LogFlag_FolderCannotBeCreated_ThrowsInvalidOperationException()
     {
         // Arrange: a file that stands where the folder of the log file must be
-        var blockingFile = Path.Combine(Path.GetTempPath(), $"context_test_{Guid.NewGuid()}.txt");
+        var blockingFile = Path.Join(Path.GetTempPath(), $"context_test_{Guid.NewGuid()}.txt");
         File.WriteAllText(blockingFile, "not a folder");
         try
         {
             // Act & Assert: the usual log-open error is reported
             var exception = Assert.Throws<InvalidOperationException>(() =>
-                Context.Create(["--log", Path.Combine(blockingFile, "output.log")]));
+                Context.Create(["--log", Path.Join(blockingFile, "output.log")]));
             Assert.StartsWith("Failed to open log file", exception.Message);
         }
         finally
