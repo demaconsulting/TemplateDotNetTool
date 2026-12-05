@@ -64,21 +64,21 @@ internal static class PathHelpers
         // Security check: resolve both paths to absolute form and verify the combined path is
         // the base directory itself or lies below it. The prefix ends in a directory separator
         // so a sibling that merely shares the name prefix (for example "project2" next to
-        // "project") is not mistaken for a child.
+        // "project") is not mistaken for a child. The comparison is ordinal on every platform:
+        // whether a volume is case-sensitive cannot be told from the operating system, and both
+        // sides come from the same base, so only a caller-supplied case variant of a base folder
+        // name is affected; refusing it is the safe outcome.
         var absoluteBase = Path.GetFullPath(basePath);
         var absoluteCombined = Path.GetFullPath(combinedPath);
         var basePrefix = Path.EndsInDirectorySeparator(absoluteBase)
             ? absoluteBase
             : absoluteBase + Path.DirectorySeparatorChar;
-        var comparison = OperatingSystem.IsWindows() || OperatingSystem.IsMacOS()
-            ? StringComparison.OrdinalIgnoreCase
-            : StringComparison.Ordinal;
 
         if (!string.Equals(
                 Path.TrimEndingDirectorySeparator(absoluteCombined),
                 Path.TrimEndingDirectorySeparator(absoluteBase),
-                comparison)
-            && !absoluteCombined.StartsWith(basePrefix, comparison))
+                StringComparison.Ordinal)
+            && !absoluteCombined.StartsWith(basePrefix, StringComparison.Ordinal))
         {
             throw new ArgumentException($"Invalid path component: {relativePath}", nameof(relativePath));
         }

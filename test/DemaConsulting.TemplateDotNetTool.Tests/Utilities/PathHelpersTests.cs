@@ -94,27 +94,19 @@ public class PathHelpersTests
     }
 
     /// <summary>
-    ///     Test that SafePathCombine compares the base folder name with the case rules of the platform.
+    ///     Test that SafePathCombine uses an ordinal comparison, rejecting a case variant of the base folder name.
     /// </summary>
     [Fact]
-    public void PathHelpers_SafePathCombine_BaseNameInOtherCase_FollowsPlatformCaseRules()
+    public void PathHelpers_SafePathCombine_BaseNameInOtherCase_ThrowsArgumentException()
     {
         // Arrange: a path that leaves the base and re-enters a folder whose name differs from the base only in case
         var basePath = "/home/user/project";
         var relativePath = "../PROJECT/file.txt";
 
-        // Act & Assert: the same folder on case-insensitive platforms, a different folder elsewhere
-        if (OperatingSystem.IsWindows() || OperatingSystem.IsMacOS())
-        {
-            var result = PathHelpers.SafePathCombine(basePath, relativePath);
-            Assert.Equal(Path.Join(basePath, relativePath), result);
-        }
-        else
-        {
-            var exception = Assert.Throws<ArgumentException>(() =>
-                PathHelpers.SafePathCombine(basePath, relativePath));
-            Assert.Contains("Invalid path component", exception.Message);
-        }
+        // Act & Assert: the case variant may be a different folder on a case-sensitive volume, so it is rejected
+        var exception = Assert.Throws<ArgumentException>(() =>
+            PathHelpers.SafePathCombine(basePath, relativePath));
+        Assert.Contains("Invalid path component", exception.Message);
     }
 
     /// <summary>

@@ -31,14 +31,17 @@ Validation steps: (1) reject null inputs via `ArgumentNullException.ThrowIfNull`
 rooted `relativePath` (`Path.IsPathRooted`); (3) call `Path.Join(basePath, relativePath)` to
 produce the candidate path; (4) resolve both `basePath` and the candidate to absolute form with
 `Path.GetFullPath`; (5) accept the candidate only when it equals the absolute base or starts with
-the absolute base followed by a directory separator (compared case-insensitively on Windows and
-macOS, case-sensitively elsewhere); (6) return the pre-resolved `combinedPath` from step 3.
+the absolute base followed by a directory separator (ordinal comparison on every platform); (6)
+return the pre-resolved `combinedPath` from step 3.
 
 `Path.Join` is used rather than `Path.Combine` because `Path.Combine` silently discards the base
 when a later segment is rooted; rooted components are rejected explicitly in step 2 instead. The
 separator-terminated prefix in step 5 keeps a sibling that only shares the name prefix (for
 example `project2` next to `project`) from passing as a child, and a name that merely starts with
-double dots (for example `"..data"`) stays inside the base and is accepted.
+double dots (for example `"..data"`) stays inside the base and is accepted. The comparison is
+ordinal because case sensitivity is a property of the volume, not of the operating system (macOS
+and Windows both support case-sensitive folders); both sides derive from the same base, so only a
+caller-supplied case variant of a base folder name is rejected, which is the safe outcome.
 
 **CreateParentDirectory**: Creates the folder that will hold an output file.
 

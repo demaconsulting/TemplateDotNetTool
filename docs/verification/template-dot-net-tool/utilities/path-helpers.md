@@ -49,12 +49,12 @@ folder whose name starts with the base folder name, and an `ArgumentException` i
 confirming the containment check compares whole path segments rather than a bare string prefix.
 This scenario is tested by `PathHelpers_SafePathCombine_SiblingWithSharedPrefix_ThrowsArgumentException`.
 
-**PathHelpers_SafePathCombine_BaseNameInOtherCase_FollowsPlatformCaseRules**: A relative path
+**PathHelpers_SafePathCombine_BaseNameInOtherCase_ThrowsArgumentException**: A relative path
 `"../PROJECT/file.txt"` is passed with base `"/home/user/project"`; the result names a folder whose
-name differs from the base folder only in case. On Windows and macOS the combined path is accepted
-as the base folder itself; on other platforms an `ArgumentException` is thrown, confirming the
-containment check uses the case rules of the platform. This scenario is tested by
-`PathHelpers_SafePathCombine_BaseNameInOtherCase_FollowsPlatformCaseRules`.
+name differs from the base folder only in case. An `ArgumentException` is thrown on every platform,
+confirming the containment check uses an ordinal comparison and does not assume a case-insensitive
+volume. This scenario is tested by
+`PathHelpers_SafePathCombine_BaseNameInOtherCase_ThrowsArgumentException`.
 
 **PathHelpers_SafePathCombine_AbsolutePath_ThrowsArgumentException**: An absolute path is
 passed as the relative argument — Unix-style `/etc/passwd` on all platforms and Windows-style
