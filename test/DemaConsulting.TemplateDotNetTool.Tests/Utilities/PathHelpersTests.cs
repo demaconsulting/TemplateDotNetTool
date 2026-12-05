@@ -42,7 +42,7 @@ public class PathHelpersTests
         var result = PathHelpers.SafePathCombine(basePath, relativePath);
 
         // Assert: verify expected behavior
-        Assert.Equal(Path.Combine(basePath, relativePath), result);
+        Assert.Equal(Path.Join(basePath, relativePath), result);
     }
 
     /// <summary>
@@ -72,6 +72,38 @@ public class PathHelpersTests
         var relativePath = "subfolder/../../../etc/passwd";
 
         // Act & Assert: attempt path traversal in middle and verify ArgumentException is thrown
+        var exception = Assert.Throws<ArgumentException>(() =>
+            PathHelpers.SafePathCombine(basePath, relativePath));
+        Assert.Contains("Invalid path component", exception.Message);
+    }
+
+    /// <summary>
+    ///     Test that SafePathCombine throws ArgumentException for a sibling folder that shares the base name prefix.
+    /// </summary>
+    [Fact]
+    public void PathHelpers_SafePathCombine_SiblingWithSharedPrefix_ThrowsArgumentException()
+    {
+        // Arrange: setup base path and a traversal into a sibling whose name starts with the base name
+        var basePath = "/home/user/project";
+        var relativePath = "../project2/file.txt";
+
+        // Act & Assert: the sibling is outside the base directory and must be rejected
+        var exception = Assert.Throws<ArgumentException>(() =>
+            PathHelpers.SafePathCombine(basePath, relativePath));
+        Assert.Contains("Invalid path component", exception.Message);
+    }
+
+    /// <summary>
+    ///     Test that SafePathCombine uses an ordinal comparison, rejecting a case variant of the base folder name.
+    /// </summary>
+    [Fact]
+    public void PathHelpers_SafePathCombine_BaseNameInOtherCase_ThrowsArgumentException()
+    {
+        // Arrange: a path that leaves the base and re-enters a folder whose name differs from the base only in case
+        var basePath = "/home/user/project";
+        var relativePath = "../PROJECT/file.txt";
+
+        // Act & Assert: the case variant may be a different folder on a case-sensitive volume, so it is rejected
         var exception = Assert.Throws<ArgumentException>(() =>
             PathHelpers.SafePathCombine(basePath, relativePath));
         Assert.Contains("Invalid path component", exception.Message);
@@ -115,7 +147,7 @@ public class PathHelpersTests
         var result = PathHelpers.SafePathCombine(basePath, relativePath);
 
         // Assert: verify expected behavior
-        Assert.Equal(Path.Combine(basePath, relativePath), result);
+        Assert.Equal(Path.Join(basePath, relativePath), result);
     }
 
     /// <summary>
@@ -132,7 +164,7 @@ public class PathHelpersTests
         var result = PathHelpers.SafePathCombine(basePath, relativePath);
 
         // Assert: verify expected behavior
-        Assert.Equal(Path.Combine(basePath, relativePath), result);
+        Assert.Equal(Path.Join(basePath, relativePath), result);
     }
 
     /// <summary>
@@ -149,7 +181,7 @@ public class PathHelpersTests
         var result = PathHelpers.SafePathCombine(basePath, relativePath);
 
         // Assert: verify expected behavior
-        Assert.Equal(Path.Combine(basePath, relativePath), result);
+        Assert.Equal(Path.Join(basePath, relativePath), result);
     }
 
     /// <summary>
@@ -166,7 +198,7 @@ public class PathHelpersTests
         var result = PathHelpers.SafePathCombine(basePath, relativePath);
 
         // Assert: verify expected behavior
-        Assert.Equal(Path.Combine(basePath, relativePath), result);
+        Assert.Equal(Path.Join(basePath, relativePath), result);
     }
 
     /// <summary>
@@ -198,15 +230,15 @@ public class PathHelpersTests
     public void PathHelpers_CreateParentDirectory_MissingFolder_CreatesFolder()
     {
         // Arrange: a file path two folder levels below a folder that does not exist
-        var rootDir = Path.Combine(Path.GetTempPath(), $"path_helpers_test_{Guid.NewGuid()}");
-        var filePath = Path.Combine(rootDir, "sub", "output.log");
+        var rootDir = Path.Join(Path.GetTempPath(), $"path_helpers_test_{Guid.NewGuid()}");
+        var filePath = Path.Join(rootDir, "sub", "output.log");
         try
         {
             // Act: create the folder of the file
             PathHelpers.CreateParentDirectory(filePath);
 
             // Assert: the folder exists and the file itself was not created
-            Assert.True(Directory.Exists(Path.Combine(rootDir, "sub")));
+            Assert.True(Directory.Exists(Path.Join(rootDir, "sub")));
             Assert.False(File.Exists(filePath));
         }
         finally
@@ -225,14 +257,14 @@ public class PathHelpersTests
     public void PathHelpers_CreateParentDirectory_ExistingFolder_KeepsContents()
     {
         // Arrange: an existing folder that already holds a file
-        var rootDir = Path.Combine(Path.GetTempPath(), $"path_helpers_test_{Guid.NewGuid()}");
+        var rootDir = Path.Join(Path.GetTempPath(), $"path_helpers_test_{Guid.NewGuid()}");
         Directory.CreateDirectory(rootDir);
-        var existingFile = Path.Combine(rootDir, "existing.txt");
+        var existingFile = Path.Join(rootDir, "existing.txt");
         File.WriteAllText(existingFile, "keep");
         try
         {
             // Act: ask for the folder of a new file in the same folder
-            PathHelpers.CreateParentDirectory(Path.Combine(rootDir, "output.log"));
+            PathHelpers.CreateParentDirectory(Path.Join(rootDir, "output.log"));
 
             // Assert: the existing file is unchanged
             Assert.Equal("keep", File.ReadAllText(existingFile));
@@ -250,13 +282,13 @@ public class PathHelpersTests
     public void PathHelpers_CreateParentDirectory_FolderIsFile_ThrowsIOException()
     {
         // Arrange: a file that stands where the folder of the output file must be
-        var blockingFile = Path.Combine(Path.GetTempPath(), $"path_helpers_test_{Guid.NewGuid()}.txt");
+        var blockingFile = Path.Join(Path.GetTempPath(), $"path_helpers_test_{Guid.NewGuid()}.txt");
         File.WriteAllText(blockingFile, "not a folder");
         try
         {
             // Act & Assert: the folder cannot be created
             Assert.ThrowsAny<IOException>(() =>
-                PathHelpers.CreateParentDirectory(Path.Combine(blockingFile, "output.log")));
+                PathHelpers.CreateParentDirectory(Path.Join(blockingFile, "output.log")));
         }
         finally
         {

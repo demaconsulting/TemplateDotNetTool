@@ -21,7 +21,6 @@
 using DemaConsulting.HelpCards.Catalog;
 using DemaConsulting.HelpCards.Testing;
 using DemaConsulting.TemplateDotNetTool.Cli;
-using DemaConsulting.TemplateDotNetTool.Utilities;
 
 namespace DemaConsulting.TemplateDotNetTool.Tests;
 
@@ -41,7 +40,7 @@ public class IntegrationTests
         // The DLL should be in the same directory as the test assembly
         // because the test project references the main project
         var baseDir = AppContext.BaseDirectory;
-        _dllPath = PathHelpers.SafePathCombine(baseDir, "DemaConsulting.TemplateDotNetTool.dll");
+        _dllPath = Path.Join(baseDir, "DemaConsulting.TemplateDotNetTool.dll");
 
         Assert.True(File.Exists(_dllPath), $"Could not find Template DotNet Tool DLL at {_dllPath}");
     }
@@ -139,7 +138,7 @@ public class IntegrationTests
     public void TemplateDotNetTool_ValidateWithTrxResults_Requested_GeneratesTrxFile()
     {
         // Arrange: temporary TRX results file path
-        var resultsFile = Path.Combine(Path.GetTempPath(), $"integration_test_{Guid.NewGuid()}.trx");
+        var resultsFile = Path.Join(Path.GetTempPath(), $"integration_test_{Guid.NewGuid()}.trx");
 
         try
         {
@@ -176,7 +175,7 @@ public class IntegrationTests
     public void TemplateDotNetTool_ResultAlias_LegacyFlag_WritesResultsFile()
     {
         // Arrange: temporary TRX results file path; use legacy --result alias
-        var resultsFile = Path.Combine(Path.GetTempPath(), $"integration_test_{Guid.NewGuid()}.trx");
+        var resultsFile = Path.Join(Path.GetTempPath(), $"integration_test_{Guid.NewGuid()}.trx");
 
         try
         {
@@ -209,7 +208,7 @@ public class IntegrationTests
     public void TemplateDotNetTool_ValidateWithBadExtension_ExtensionInvalid_ReturnsNonZero()
     {
         // Arrange: unsupported results file extension triggers WriteError → ExitCode 1
-        var resultsFile = Path.Combine(Path.GetTempPath(), $"integration_test_{Guid.NewGuid()}.bad");
+        var resultsFile = Path.Join(Path.GetTempPath(), $"integration_test_{Guid.NewGuid()}.bad");
 
         try
         {
@@ -299,7 +298,7 @@ public class IntegrationTests
     public void TemplateDotNetTool_ValidateWithXmlResults_Requested_GeneratesJUnitFile()
     {
         // Arrange: temporary XML results file path
-        var resultsFile = Path.Combine(Path.GetTempPath(), $"integration_test_{Guid.NewGuid()}.xml");
+        var resultsFile = Path.Join(Path.GetTempPath(), $"integration_test_{Guid.NewGuid()}.xml");
 
         try
         {
@@ -356,9 +355,9 @@ public class IntegrationTests
     public void TemplateDotNetTool_OutputFiles_MissingFolder_CreatesFolders()
     {
         // Arrange: log and results paths below folders that do not exist
-        var rootDir = Path.Combine(Path.GetTempPath(), $"integration_test_{Guid.NewGuid()}");
-        var logFile = Path.Combine(rootDir, "logs", "tool.log");
-        var resultsFile = Path.Combine(rootDir, "results", "validation.trx");
+        var rootDir = Path.Join(Path.GetTempPath(), $"integration_test_{Guid.NewGuid()}");
+        var logFile = Path.Join(rootDir, "logs", "tool.log");
+        var resultsFile = Path.Join(rootDir, "results", "validation.trx");
 
         try
         {
@@ -394,7 +393,7 @@ public class IntegrationTests
     public void TemplateDotNetTool_LogFlag_FolderCannotBeCreated_ReportsError()
     {
         // Arrange: a file that stands where the folder of the log file must be
-        var blockingFile = Path.Combine(Path.GetTempPath(), $"integration_test_{Guid.NewGuid()}.txt");
+        var blockingFile = Path.Join(Path.GetTempPath(), $"integration_test_{Guid.NewGuid()}.txt");
         File.WriteAllText(blockingFile, "not a folder");
 
         try
@@ -405,7 +404,7 @@ public class IntegrationTests
                 "dotnet",
                 _dllPath,
                 "--log",
-                Path.Combine(blockingFile, "tool.log"));
+                Path.Join(blockingFile, "tool.log"));
 
             // Assert: a single error line and exit code 1, not a crash
             Assert.Equal(1, exitCode);
@@ -425,7 +424,7 @@ public class IntegrationTests
     public void TemplateDotNetTool_ResultsFlag_FolderCannotBeCreated_ReportsError()
     {
         // Arrange: a file that stands where the folder of the results file must be
-        var blockingFile = Path.Combine(Path.GetTempPath(), $"integration_test_{Guid.NewGuid()}.txt");
+        var blockingFile = Path.Join(Path.GetTempPath(), $"integration_test_{Guid.NewGuid()}.txt");
         File.WriteAllText(blockingFile, "not a folder");
 
         try
@@ -437,7 +436,7 @@ public class IntegrationTests
                 _dllPath,
                 "--validate",
                 "--results",
-                Path.Combine(blockingFile, "validation.trx"));
+                Path.Join(blockingFile, "validation.trx"));
 
             // Assert: the tests ran, the write failure is an error line, and the exit code is 1, not a crash
             Assert.Equal(1, exitCode);
@@ -458,7 +457,7 @@ public class IntegrationTests
     public void TemplateDotNetTool_LogFlag_FollowedByOption_ReportsMissingValue()
     {
         // Arrange: an empty working folder, so a stray file named '--silent' would be visible
-        var workDir = Path.Combine(Path.GetTempPath(), $"integration_test_{Guid.NewGuid()}");
+        var workDir = Path.Join(Path.GetTempPath(), $"integration_test_{Guid.NewGuid()}");
         Directory.CreateDirectory(workDir);
 
         try

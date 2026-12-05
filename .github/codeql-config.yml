@@ -1,18 +1,8 @@
 ---
 # CodeQL configuration for Template DotNet Tool
-# Suppresses intentional generic catch clauses
+#
+# Do not scope query filters by path: GitHub ignores file-level scoping, so such a filter disables
+# the query for the whole repository. For path-handling guidance see
+# .github/standards/csharp-language.md.
 
 name: "Template DotNet Tool CodeQL Config"
-
-# Query filters to disable specific queries for certain paths
-query-filters:
-  - exclude:
-      id: cs/catch-of-all-exceptions
-    paths:
-      - src/DemaConsulting.TemplateDotNetTool/Context.cs
-      - src/DemaConsulting.TemplateDotNetTool/Validation.cs
-  # Exclude path-combine warnings in PathHelpers (validated safe usage)
-  - exclude:
-      id: cs/path-combine
-    paths:
-      - src/DemaConsulting.TemplateDotNetTool/PathHelpers.cs

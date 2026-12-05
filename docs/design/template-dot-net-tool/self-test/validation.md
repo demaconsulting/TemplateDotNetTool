@@ -56,7 +56,7 @@ same width. The method is `internal` so that the tests can format a table with l
 - *Parameters*: `Context context`, `DemaConsulting.TestResults.TestResults testResults`.
 - *Returns*: `void`.
 
-Creates a `TemporaryDirectory`, constructs a log path with `PathHelpers.SafePathCombine`,
+Creates a `TemporaryDirectory`, constructs a log path with `Path.Join`,
 invokes `Program.Run` with `["--silent", "--log", logFile, "--version"]`, reads the log, and
 asserts the content matches a semver-like regex (`\b\d+\.\d+\.\d+`). Records pass or fail.
 Any exception is caught by a broad `catch (Exception)` and recorded via `HandleTestException`.
@@ -66,7 +66,7 @@ Any exception is caught by a broad `catch (Exception)` and recorded via `HandleT
 - *Parameters*: `Context context`, `DemaConsulting.TestResults.TestResults testResults`.
 - *Returns*: `void`.
 
-Creates a `TemporaryDirectory`, constructs a log path with `PathHelpers.SafePathCombine`,
+Creates a `TemporaryDirectory`, constructs a log path with `Path.Join`,
 invokes `Program.Run` with `["--silent", "--log", logFile, "--help"]`, reads the log, and
 asserts the content contains both `"Usage:"` and `"Options:"`. Records pass or fail. Any
 exception is caught by a broad `catch (Exception)` and recorded via `HandleTestException`.
@@ -126,8 +126,7 @@ the method returns without writing a file, causing `context.ExitCode` to return 
 
 - **Context** — output channel for header lines, test result lines, and summary totals.
 - **Program** — `Program.Run` is called within each test runner to exercise the tool.
-- **PathHelpers** — `SafePathCombine` constructs log file paths inside temporary directories;
-  `CreateParentDirectory` creates the folder of the results file.
+- **PathHelpers** — `CreateParentDirectory` creates the folder of the results file.
 - **TestResults** (OTS) — `TestResults`, `TestResult`, and `TestOutcome` types for accumulating and
   representing self-validation results, and `TrxSerializer` and `JUnitSerializer`
   (`DemaConsulting.TestResults.IO`) for serializing them to `.trx` and `.xml` files; see

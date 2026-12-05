@@ -27,17 +27,21 @@ folders on the file system.
 - *Postconditions*: The returned path, when resolved to absolute form, is contained within
   `basePath`.
 
-Validation steps: (1) reject null inputs via `ArgumentNullException.ThrowIfNull`; (2) call
-`Path.Combine(basePath, relativePath)` to produce the candidate path; (3) resolve both
-`basePath` and the candidate to absolute form with `Path.GetFullPath`; (4) compute
-`Path.GetRelativePath(absoluteBase, absoluteCombined)` and reject if the result equals `".."`,
-starts with `".."` followed by a directory separator character, or is itself rooted (absolute);
-(5) return the pre-resolved `combinedPath` from step 2.
+Validation steps: (1) reject null inputs via `ArgumentNullException.ThrowIfNull`; (2) reject a
+rooted `relativePath` (`Path.IsPathRooted`); (3) call `Path.Join(basePath, relativePath)` to
+produce the candidate path; (4) resolve both `basePath` and the candidate to absolute form with
+`Path.GetFullPath`; (5) accept the candidate only when it equals the absolute base or starts with
+the absolute base followed by a directory separator (ordinal comparison on every platform); (6)
+return the pre-resolved `combinedPath` from step 3.
 
-The containment check uses `Path.GetRelativePath` rather than string inspection to handle root
-paths, platform case-sensitivity, and directory-separator normalization natively. The `".."`
-check treats a double-dot segment as escaping only when it is the entire relative result or is
-followed by a directory separator, avoiding false positives for valid names such as `"..data"`.
+`Path.Join` is used rather than `Path.Combine` because `Path.Combine` silently discards the base
+when a later segment is rooted; rooted components are rejected explicitly in step 2 instead. The
+separator-terminated prefix in step 5 keeps a sibling that only shares the name prefix (for
+example `project2` next to `project`) from passing as a child, and a name that merely starts with
+double dots (for example `"..data"`) stays inside the base and is accepted. The comparison is
+ordinal because case sensitivity is a property of the volume, not of the operating system (macOS
+and Windows both support case-sensitive folders); both sides derive from the same base, so only a
+caller-supplied case variant of a base folder name is rejected, which is the safe outcome.
 
 **CreateParentDirectory**: Creates the folder that will hold an output file.
 
@@ -57,10 +61,10 @@ method, so a missing output folder is handled in one place.
 #### Error Handling
 
 `SafePathCombine` throws `ArgumentNullException` for null inputs. It throws `ArgumentException`
-(`"Invalid path component: {relativePath}"`) when the combined path escapes the base directory.
-`NotSupportedException` and `PathTooLongException` may propagate from underlying BCL path
-operations (`Path.Combine`, `Path.GetFullPath`). No logging or error accumulation is performed;
-callers receive exceptions directly.
+(`"Invalid path component: {relativePath}"`) when `relativePath` is rooted or the combined path
+escapes the base directory. `NotSupportedException` and `PathTooLongException` may propagate from
+underlying BCL path operations (`Path.Join`, `Path.GetFullPath`). No logging or error accumulation is
+performed; callers receive exceptions directly.
 
 `CreateParentDirectory` throws `ArgumentNullException` for a null path and `ArgumentException`
 for an empty or blank path, and propagates
@@ -76,7 +80,7 @@ itself; callers turn these exceptions into an `Error:` message and exit code 1.
 
 #### Callers
 
-- **Validation** — calls `PathHelpers.SafePathCombine` to construct log file paths and
-  temporary directory paths during self-validation test execution, and
-  `PathHelpers.CreateParentDirectory` before writing the results file.
+- **Validation** — calls `PathHelpers.CreateParentDirectory` before writing the results file.
+  Its log and temporary directory paths join fixed, known-relative names with `Path.Join`, so
+  they do not need `SafePathCombine`.
 - **Context** — calls `PathHelpers.CreateParentDirectory` before opening the log file.

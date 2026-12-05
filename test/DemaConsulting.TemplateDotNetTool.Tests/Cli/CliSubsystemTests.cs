@@ -257,7 +257,7 @@ public class CliSubsystemTests
     {
         // Arrange: temporary results file path and validation command with results output
         var tempDir = Path.GetTempPath();
-        var resultsFile = Path.Combine(tempDir, $"cli_test_{Guid.NewGuid()}.trx");
+        var resultsFile = Path.Join(tempDir, $"cli_test_{Guid.NewGuid()}.trx");
         var args = new[] { "--validate", "--silent", "--results", resultsFile };
 
         try
@@ -289,7 +289,7 @@ public class CliSubsystemTests
     {
         // Arrange: temporary log file path and version command with log output
         var tempDir = Path.GetTempPath();
-        var logFile = Path.Combine(tempDir, $"cli_test_{Guid.NewGuid()}.log");
+        var logFile = Path.Join(tempDir, $"cli_test_{Guid.NewGuid()}.log");
         var args = new[] { "--version", "--log", logFile };
 
         try
@@ -385,7 +385,7 @@ public class CliSubsystemTests
     {
         // Arrange: temporary results file path and validation command with legacy --result alias
         var tempDir = Path.GetTempPath();
-        var resultsFile = Path.Combine(tempDir, $"cli_test_{Guid.NewGuid()}.trx");
+        var resultsFile = Path.Join(tempDir, $"cli_test_{Guid.NewGuid()}.trx");
         var args = new[] { "--validate", "--silent", "--result", resultsFile };
 
         try
@@ -417,7 +417,7 @@ public class CliSubsystemTests
     {
         // Arrange: command line with --validate, --depth 2, and a log file to capture output
         var tempDir = Path.GetTempPath();
-        var logFile = Path.Combine(tempDir, $"cli_test_{Guid.NewGuid()}.log");
+        var logFile = Path.Join(tempDir, $"cli_test_{Guid.NewGuid()}.log");
         var args = new[] { "--validate", "--silent", "--depth", "2", "--log", logFile };
 
         try
