@@ -35,6 +35,8 @@ compliance evidence is generated automatically on every CI run.
 - **Automated Audit Documentation**: Each release ships with generated requirements, justifications,
   trace matrix, and quality reports
 - **CodeQL and SonarCloud**: Security and quality analysis runs on every build
+- **Continuous Integration**: GitHub Actions workflows run the quality checks on Linux, and the builds
+  and integration tests on Windows, Linux, and macOS
 
 # Installation
 
@@ -107,6 +109,9 @@ templatetool --validate --results results.trx
 ```
 
 The `--result` option is an accepted alias for `--results`.
+
+When a validation test fails, the tool exits with a non-zero exit code, so a CI step that runs the
+validation fails with it.
 
 The results file format is determined by the file extension: `.trx` for TRX (MSTest) format,
 or `.xml` for JUnit format. The folder of the results file is created when it does not exist.
