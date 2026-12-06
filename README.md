@@ -41,12 +41,11 @@ Template DotNet Tool provides:
 - 🔇 **Silent Mode**: Suppresses console output for scripted runs
 - 🚦 **CI-Ready Exit Codes**: Exits non-zero on unknown arguments or failed validation
 - 🖥️ **Multi-Platform Support**: Runs on Windows, Linux, and macOS
-- ⚙️ **Multi-Runtime Support**: Targets .NET 10 and 11 runtimes
 - 🛡️ **Continuous Compliance**: CI generates evidence using [Continuous Compliance][link-continuous-compliance]
 
 ## Installation
 
-Install the tool globally using the .NET CLI:
+Requires the .NET 10 SDK or later. Install the tool globally using the .NET CLI:
 
 ```bash
 dotnet tool install -g DemaConsulting.TemplateDotNetTool
