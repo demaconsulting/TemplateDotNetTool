@@ -18,6 +18,7 @@
 // OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 // SOFTWARE.
 
+using System.Text.RegularExpressions;
 using DemaConsulting.HelpCards.Catalog;
 using DemaConsulting.HelpCards.Integration;
 using DemaConsulting.HelpCards.Testing;
@@ -56,12 +57,36 @@ public class HelpCommandTests
         // Act: run the help verb
         var answered = command.TryRun(["help"], out var exitCode);
 
-        // Assert: the command answered, succeeded, and listed every root topic with its command
+        // Assert: the command answered, succeeded, and listed every root topic under the index header
         Assert.True(answered);
         Assert.Equal(0, exitCode);
-        foreach (var topic in HelpCommand.RootCardIds)
+        AssertIndexListsRootTopics(output.ToString());
+    }
+
+    /// <summary>
+    ///     Asserts that help output has the topic index header and lists every root topic as an
+    ///     <c>id  description</c> row of the index section, the text between the header and the next blank line.
+    /// </summary>
+    /// <param name="output">The captured output of the help verb.</param>
+    internal static void AssertIndexListsRootTopics(string output)
+    {
+        // Split on line feeds and drop carriage returns, so the checks do not depend on the platform
+        var lines = output.Split('\n').Select(line => line.TrimEnd('\r')).ToList();
+
+        // Find the header and take the index section up to the next blank line
+        var header = $"Help topics ({HelpCommand.ToolName} help <topic>):";
+        var headerIndex = lines.IndexOf(header);
+        Assert.True(headerIndex >= 0, $"The help output has no '{header}' line.");
+        var indexSection = string.Join(
+            "\n",
+            lines.Skip(headerIndex + 1).TakeWhile(line => line.Trim().Length > 0));
+
+        // Every root topic is a row: its id, at least two blanks, then the start of its description
+        foreach (var id in HelpCommand.RootCardIds)
         {
-            Assert.Contains($"{HelpCommand.ToolName} help {topic}", output.ToString());
+            Assert.True(
+                Regex.IsMatch(indexSection, $"(?m)^[ \\t]*{Regex.Escape(id)}[ \\t]{{2,}}\\S"),
+                $"The help index does not list topic '{id}'.");
         }
     }
 

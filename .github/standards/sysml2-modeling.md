@@ -122,7 +122,7 @@ Rules:
 - An **upward or sideways** reference (a unit using another unit, a subsystem, or the system)
   uses a `private import` of the specific item's package, **never** of a facade. A facade
   re-exports the item that imports it, so importing it back forms an import cycle. Cycles are
-  legal (KerML §8.2.3.5.1) and SysML2Tools 0.3.0-beta.5 and later no longer warns about
+  legal (KerML §8.2.3.5.1) and SysML2Tools 0.3.0 and later no longer warns about
   them, but the OMG Pilot can no longer load the files one at a time because every file in the
   cycle needs another one loaded first. A reference to a facade's own part def (the system or a subsystem)
   from below therefore uses the qualified name, with no import.
@@ -237,7 +237,7 @@ requirements source of truth.
   structural typing/containment references) directly from the model — see the
   `sysml2tools-query` skill.
 - Focused dependency views are also allowed in the design docs (requires `sysml2tools`
-  0.3.0-beta.4+, which draws part trees and `«depend»` edge labels, and scales oversized PNGs
+  0.3.0+, which draws part trees and `«depend»` edge labels, and scales oversized PNGs
   instead of clipping them). A dependency edge renders only when both ends are exposed, so each
   view must follow these rules:
   - Expose one subsystem's units plus the suppliers named in their `dependency` statements, so
@@ -291,7 +291,7 @@ view of a system that is not owned by that facade imports that system's own faca
 Never name the views package after a library package (see Package Structure).
 
 Type `SoftwareStructureView` by a standard view definition from the SysML v2 Views library
-(`GeneralView`, `InterconnectionView`, ...; requires `sysml2tools` 0.3.0-beta.4+). The view
+(`GeneralView`, `InterconnectionView`, ...; requires `sysml2tools` 0.3.0+). The view
 definition selects the diagram notation; `InterconnectionView` draws the system as nested
 containment boxes, which is the clearest system-level overview.
 
@@ -392,7 +392,7 @@ also embed that subsystem's focused dependency view(s) alongside the query outpu
 - `sysml2tools lint` belongs in `lint.ps1`'s compliance-tools section, **not** as a separate
   step in the CI design-document job — `lint.ps1` gates every later job (including document
   generation) transitively, so linting the model there is both earlier and non-duplicated.
-  Pass a single quoted recursive glob and `--strict-unresolved` (0.3.0-beta.4+, which fails the lint on unresolved
+  Pass a single quoted recursive glob and `--strict-unresolved` (0.3.0+, which fails the lint on unresolved
   references), e.g. `dotnet sysml2tools lint --strict-unresolved 'docs/sysml2/**/*.sysml'`
   — `sysml2tools` (0.1.0-beta.5+) expands and recurses this itself, so no
   `Get-ChildItem`/shell-side globbing is needed.
@@ -402,7 +402,7 @@ also embed that subsystem's focused dependency view(s) alongside the query outpu
   `'docs/sysml2/common/**/*.sysml' 'docs/sysml2/model/**/*.sysml' 'docs/sysml2/views/design-views.sysml'`) — plain
   PowerShell (the default shell) is sufficient; no `shell: bash`/`shopt -s globstar` workaround is needed.
 - Add `sysml2tools` to `.config/dotnet-tools.json` (`demaconsulting.sysml2tools.tool`, minimum
-  version 0.3.0-beta.6, which resolves facade paths in `query`) and to `.versionmark.yaml`'s captured tool list.
+  version 0.3.0, which resolves facade paths in `query`) and to `.versionmark.yaml`'s captured tool list.
 
 ## Fallback
 

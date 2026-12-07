@@ -21,6 +21,7 @@
 using DemaConsulting.HelpCards.Catalog;
 using DemaConsulting.HelpCards.Testing;
 using DemaConsulting.TemplateDotNetTool.Cli;
+using DemaConsulting.TemplateDotNetTool.Tests.Cli;
 
 namespace DemaConsulting.TemplateDotNetTool.Tests;
 
@@ -519,12 +520,9 @@ public class IntegrationTests
             _dllPath,
             "help");
 
-        // Assert: every topic is listed with its command, without the banner
+        // Assert: every topic is listed under the index header, without the banner
         Assert.Equal(0, exitCode);
-        foreach (var topic in HelpCommand.RootCardIds)
-        {
-            Assert.Contains($"{HelpCommand.ToolName} help {topic}", output);
-        }
+        HelpCommandTests.AssertIndexListsRootTopics(output);
 
         Assert.DoesNotContain("Copyright", output);
     }

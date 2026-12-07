@@ -19,6 +19,7 @@
 // SOFTWARE.
 
 using DemaConsulting.TemplateDotNetTool.Cli;
+using DemaConsulting.TemplateDotNetTool.Tests.Cli;
 
 namespace DemaConsulting.TemplateDotNetTool.Tests;
 
@@ -369,7 +370,7 @@ public class ProgramTests
             // Assert: the topic index is printed without the banner, and the exit code is success
             var output = outWriter.ToString();
             Assert.Equal(0, result);
-            Assert.Contains($"{HelpCommand.ToolName} help {HelpCommand.RootCardIds[0]}", output);
+            HelpCommandTests.AssertIndexListsRootTopics(output);
             Assert.DoesNotContain("Copyright", output);
         }
         finally

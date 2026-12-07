@@ -118,7 +118,8 @@ non-zero code and no file is created at the specified path. This scenario is tes
 `TemplateDotNetTool_ValidateWithBadExtension_ExtensionInvalid_ReturnsNonZero`.
 
 **TemplateDotNetTool_HelpTopics_HelpVerb_ListsTopics**: The `help` command is passed as the
-sole argument; the combined output lists every root topic with its command, contains no banner, and
+sole argument; the combined output has the `Help topics (templatetool help <topic>):` header and an
+`id  description` row for every root topic, contains no banner, and
 the tool exits with code 0. This scenario is tested by
 `TemplateDotNetTool_HelpTopics_HelpVerb_ListsTopics`.
 
