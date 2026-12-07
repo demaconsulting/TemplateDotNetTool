@@ -198,7 +198,7 @@ file that cannot be written, follow `--silent` and `--log`: they are hidden from
 The following command-line options are supported:
 
 | Option | Description |
-| --- | --- |
+| ------------------------------------- | ------------------------------------------------------------ |
 | `-v`, `--version` | Display version information |
 | `-?`, `-h`, `--help` | Display help message |
 | `--silent` | Suppress console output |
