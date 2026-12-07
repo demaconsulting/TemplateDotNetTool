@@ -18,7 +18,9 @@ tool assembly.
 ### Test Scenarios
 
 **Help Command**: The help verb is answered from the embedded cards, in-process and by the built
-tool. This scenario is tested by `HelpCommand_TryRun_HelpVerb_PrintsTopicIndexAndReturnsZero` and
+tool, and its topic index prints the `Help topics (templatetool help <topic>):` header with an
+`id  description` row for every root topic. This scenario is tested by
+`HelpCommand_TryRun_HelpVerb_PrintsTopicIndexAndReturnsZero` and
 `TemplateDotNetTool_HelpTopics_HelpVerb_ListsTopics`.
 
 **Test Helpers**: The validator accepts the shipped cards, and the example runner runs every

@@ -32,5 +32,9 @@ before `Context.Create`, and the package builds the catalog only when the first 
 
 The tool project references the package directly, because only a project with its own package
 reference embeds cards; the test project receives the test helpers through its project reference to
-the tool. The package is a pre-release, so its exact version is pinned in the project file;
-upgrading it requires re-running the help tests and a review of this design.
+the tool. The package is stable, so the project file pins its exact version; upgrading it requires
+re-running the help tests and a review of this design.
+
+The root topic index prints the header `Help topics (templatetool help <topic>):` followed by one
+`id  description` row per root topic, so the help tests assert the header and match each root
+topic id at the start of a row, not a `templatetool help <id>` line.
