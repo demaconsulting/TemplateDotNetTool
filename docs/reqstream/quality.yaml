@@ -97,6 +97,18 @@ sections:
           - Template-OTS-ReqStream
           - Template-OTS-FileAssert
 
+      - id: Quality-SupplyChainTransparency
+        title: The repository shall rely on SbomMark to embed and check the SBOMs of its tool package.
+        tags: [quality]
+        justification: |
+          Consumers of the tool package depend on its software bill of materials to inventory the
+          components it ships. SbomMark generates the SBOMs during packing and verifies and checks
+          them in CI. This grouping requirement links the SbomMark OTS requirement to the quality
+          root so it participates in orphan detection without being falsely reported as
+          disconnected from tool functionality.
+        children:
+          - Template-OTS-SbomMark
+
       - id: Quality-SoftwareStructureModeling
         title: The repository shall rely on SysML2Tools to lint and render software-structure models.
         tags: [quality]

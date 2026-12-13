@@ -47,6 +47,7 @@ words:
   - Dema
   - distinguishability
   - demaconsulting
+  - cyclonedx
   - lintmark
   - ncipollo
   - nestings
@@ -54,6 +55,8 @@ words:
   - Sensmetry
   - Syside
   - sarif
+  - sbommark
+  - sboms
   - Setext
   - shopt
   - slnx
