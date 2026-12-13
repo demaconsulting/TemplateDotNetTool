@@ -14,10 +14,13 @@ SbomMark is verified by three complementary layers of evidence. First, the CI bu
 `dotnet sbommark --validate --results artifacts/sbommark-self-validation-{os}.trx`, exercising
 SbomMark's built-in self-validation suite and recording the results for ReqStream.
 
-Second, after `dotnet pack` the CI build job runs `dotnet sbommark verify` and
-`dotnet sbommark check --profile ntia-2021` on the package it just built. Either command exits with an
-error on any finding, so a package whose SBOMs do not match its files, or that lacks an NTIA 2021
-minimum element, fails the build.
+Second, after `dotnet pack` the CI build job loops over the packages in
+`src/DemaConsulting.TemplateDotNetTool/bin/Release/*.nupkg` and, for each package it just built, runs
+`dotnet sbommark verify <package>` and `dotnet sbommark check <package> --profile ntia-2021`. Either
+command exits with an error on any finding, so a package whose SBOMs do not match its files, or that
+lacks an NTIA 2021 minimum element, fails the build. An informational step also runs
+`dotnet sbommark check <package> --profile bsi-tr-03183-2` for each package; it reports the BSI
+TR-03183-2 status and never fails the job.
 
 Third, the CI build job runs `dotnet fileassert --results artifacts/fileassert-sbommark-{os}.trx sbommark`,
 which asserts that the package contains exactly one CycloneDX 1.6 and one SPDX 2.3 SBOM at their
