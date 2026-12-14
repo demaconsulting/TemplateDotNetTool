@@ -45,6 +45,9 @@
          Pack evaluates the NTIA 2021 profile, the same gate that CI applies with 'sbommark check'; CI reports the
          BSI TR-03183-2 status separately, for information only. -->
     <SbomMarkConformance>ntia-2021</SbomMarkConformance>
+
+    <!-- A stale license review (SBM3046, SBM3049) is a visible warning, not a failed build or dependency bump. -->
+    <WarningsNotAsErrors>$(WarningsNotAsErrors);SBM3046;SBM3049</WarningsNotAsErrors>
   </PropertyGroup>
 
   <!-- Runtime Dependencies -->
@@ -55,9 +58,28 @@
 
   <!-- Build Tool Dependencies -->
   <ItemGroup>
-    <PackageReference Include="DemaConsulting.SbomMark.MSBuild" Version="0.1.0-beta.1" PrivateAssets="all" />
+    <PackageReference Include="DemaConsulting.SbomMark.MSBuild" Version="0.1.0-beta.4" PrivateAssets="all" />
     <PackageReference Include="Microsoft.SourceLink.GitHub" Version="10.0.403" PrivateAssets="All" />
     <PackageReference Include="Polyfill" Version="11.4.5" PrivateAssets="All" />
+  </ItemGroup>
+
+  <!-- Reviewed license conclusions (license register 2026-12-13) -->
+  <!-- A package that ships in the SBOM needs a concluded license (BSI TR-03183-2); SbomMark never invents one, so
+       state the result of your own review of each third-party package that your project ships with an
+       SbomMarkConclude item. Version is the reviewed major range ([M.0.0, M+1.0.0); for 0.x packages the minor
+       range), and Declared is the license that the package declared at review: the item is applied only while the
+       package still declares it. Pattern for a package that you add, for example YamlDotNet:
+         <SbomMarkConclude Include="YamlDotNet" Version="[18.0.0, 19.0.0)" Declared="MIT"
+                           License="MIT" Reason="nuspec MIT expression and LICENSE file (MIT text) reviewed 2026-12-13" />
+       The items below cover only what this template ships: DemaConsulting.HelpCards, DemaConsulting.TestResults and
+       Polyfill (source only, compiled into the assembly). Remove an item if you remove its package. -->
+  <ItemGroup Label="Reviewed license conclusions (license register 2026-12-13)">
+    <SbomMarkConclude Include="DemaConsulting.HelpCards" Version="[0.1.0, 0.2.0)" Declared="MIT"
+                      License="MIT" Reason="nuspec MIT expression and upstream LICENSE (MIT text) reviewed 2026-12-13" />
+    <SbomMarkConclude Include="DemaConsulting.TestResults" Version="[1.0.0, 2.0.0)" Declared="MIT"
+                      License="MIT" Reason="nuspec MIT expression and upstream LICENSE (MIT text) reviewed 2026-12-13" />
+    <SbomMarkConclude Include="Polyfill" Version="[11.0.0, 12.0.0)" Declared="MIT"
+                      License="MIT" Reason="nuspec MIT expression; upstream license.txt at 11.4.5 (MIT text); source-only reviewed 2026-12-13" />
   </ItemGroup>
 
   <!-- Implicit Usings -->
