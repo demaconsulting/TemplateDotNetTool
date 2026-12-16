@@ -35,6 +35,11 @@ project references no sibling projects, so it needs neither bundled assets nor a
 projects; a repository derived from this template that adds either configures them in its project
 file.
 
+The tool project sets `SbomMarkDecorationFile` to `sbom-decoration.yaml`, which credits Simon Cropp as the
+supplier and manufacturer of the source-only Polyfill package, whose nuspec names only the package as its author,
+and records the upstream source repository and a description of the package. A repository derived from this
+template adds an override to that file for each shipped package that needs one.
+
 The `sbommark` command is also consumed as a dotnet tool restored from the tool manifest. The CI
 build job runs `dotnet sbommark --validate --results artifacts/sbommark-self-validation-{os}.trx`
 before the build. After `dotnet pack` it loops over the packages in
