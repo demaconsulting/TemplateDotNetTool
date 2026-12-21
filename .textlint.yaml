@@ -44,11 +44,13 @@ enableGlobDot: true
 
 # Project-specific technical terms and tool names
 words:
+  - Allman
   - Dema
   - distinguishability
   - demaconsulting
   - Cropp
   - cyclonedx
+  - gmock
   - lintmark
   - ncipollo
   - nestings
@@ -70,6 +72,9 @@ words:
   - thirdparty
   - unidirectionality
   - venv
+  - Visio
+  - Werror
+  - Wextra
   - yamlfix
 
 # Exclude common build artifacts, dependencies, and vendored third-party code
