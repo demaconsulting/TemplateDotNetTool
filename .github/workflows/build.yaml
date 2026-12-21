@@ -545,6 +545,13 @@ jobs:
           --validate
           --results artifacts/canvasnet-self-validation.trx
 
+      # The README banner (docs/images/hero.png) is drawn from docs/images/hero.svg with CanvasNet; this check
+      # fails the build when the committed PNG is missing or differs from a fresh drawing, so a stale banner cannot
+      # be merged. It is the pipeline evidence for the CanvasNet OTS requirement.
+      - name: Check the README banner is current with CanvasNet
+        shell: pwsh
+        run: pwsh docs/images/render-hero.ps1 -Check
+
       # === COMPILE BUILD NOTES ===
       # This section generates the Build Notes document. BuildMark and VersionMark self-validations
       # run here to co-locate their evidence with the document that depends on their output.

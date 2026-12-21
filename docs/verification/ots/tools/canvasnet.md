@@ -12,7 +12,11 @@ that the committed banner is current.
 
 The CI build-docs job runs `dotnet canvasnet --validate --results artifacts/canvasnet-self-validation.trx`
 before the first document is compiled, exercising the tool's built-in self-validation suite and recording
-the results for ReqStream.
+the results for ReqStream. The job then runs `pwsh docs/images/render-hero.ps1 -Check`, which draws
+`docs/images/hero.svg` with `canvasnet render`, compares the drawing with the committed `hero.png` with
+`canvasnet compare` (thresholds `rmse=1` and `diff-ratio=0.001`), and exits 1, failing the build, when the
+committed PNG is missing or differs. A passing build therefore shows that the renderer and the comparison work
+on the real banner and that the committed banner is current.
 
 ### Test Scenarios
 

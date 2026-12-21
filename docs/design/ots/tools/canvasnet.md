@@ -22,5 +22,7 @@ CanvasNet is consumed as a dotnet tool restored from the tool manifest. `docs/im
 runs `dotnet canvasnet render` to draw the banner, and `dotnet canvasnet compare` to check that the
 committed banner is current. Tool qualification evidence is produced at the start of the build-docs
 job, before the first document is compiled, by
-`dotnet canvasnet --validate --results artifacts/canvasnet-self-validation.trx`. Each invocation is a
+`dotnet canvasnet --validate --results artifacts/canvasnet-self-validation.trx`. The same job then runs
+`pwsh docs/images/render-hero.ps1 -Check`, which fails the build when the committed `hero.png` is missing
+or differs from a fresh drawing of `hero.svg`. Each invocation is a
 single process call with no persistent state.
