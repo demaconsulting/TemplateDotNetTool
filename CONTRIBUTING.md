@@ -265,7 +265,8 @@ the built tool and compares the result with the card.
      `TemplateTool-Cli-HelpCommand` and `OTS-HelpCards` review sets.
    - The help requirements of the system, Cli, and Program; the *Help Command* interface of the system design,
      which is the design documents' one statement of the exit codes and of `--silent`/`--log` not applying; the
-     Cli and Program design and verification docs; and the file lists in `requirements.yaml`, `definition.yaml`,
+     Cli and Program design and verification docs; and the file lists in `requirements.yaml`, the `printmark.yaml`
+     project files,
      `introduction.md`, and `ots.md`.
    - The README usage block and any `--help` output it shows, and the user guide: put *Built-in Help* right after
      `--help`, in the file that describes the command line in a multi-file guide. If the guide has an exit-code
