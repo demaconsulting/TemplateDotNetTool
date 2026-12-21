@@ -631,6 +631,7 @@ jobs:
         run: >
           dotnet printmark
           --project docs/build_notes/printmark.yaml
+          --strict
           --meta version="$VERSION"
           --meta date="$(date +'%Y-%m-%d')"
           --output "docs/generated/TemplateDotNetTool Build Notes.pdf"
@@ -713,6 +714,7 @@ jobs:
         run: >
           dotnet printmark
           --project docs/code_quality/printmark.yaml
+          --strict
           --meta version="$VERSION"
           --meta date="$(date +'%Y-%m-%d')"
           --output "docs/generated/TemplateDotNetTool Code Quality.pdf"
@@ -769,6 +771,7 @@ jobs:
         run: >
           dotnet printmark
           --project docs/code_review_plan/printmark.yaml
+          --strict
           --meta version="$VERSION"
           --meta date="$(date +'%Y-%m-%d')"
           --output "docs/generated/TemplateDotNetTool Review Plan.pdf"
@@ -780,6 +783,7 @@ jobs:
         run: >
           dotnet printmark
           --project docs/code_review_report/printmark.yaml
+          --strict
           --meta version="$VERSION"
           --meta date="$(date +'%Y-%m-%d')"
           --output "docs/generated/TemplateDotNetTool Review Report.pdf"
@@ -821,6 +825,7 @@ jobs:
         run: >
           dotnet printmark
           --project docs/design/printmark.yaml
+          --strict
           --meta version="$VERSION"
           --meta date="$(date +'%Y-%m-%d')"
           --output "docs/generated/TemplateDotNetTool Software Design.pdf"
@@ -847,6 +852,7 @@ jobs:
         run: >
           dotnet printmark
           --project docs/verification/printmark.yaml
+          --strict
           --meta version="$VERSION"
           --meta date="$(date +'%Y-%m-%d')"
           --output "docs/generated/TemplateDotNetTool Software Verification Design.pdf"
@@ -873,6 +879,7 @@ jobs:
         run: >
           dotnet printmark
           --project docs/user_guide/printmark.yaml
+          --strict
           --meta version="$VERSION"
           --meta date="$(date +'%Y-%m-%d')"
           --output "docs/generated/TemplateDotNetTool User Guide.pdf"
@@ -932,6 +939,7 @@ jobs:
         run: >
           dotnet printmark
           --project docs/requirements_doc/printmark.yaml
+          --strict
           --meta version="$VERSION"
           --meta date="$(date +'%Y-%m-%d')"
           --output "docs/generated/TemplateDotNetTool Requirements.pdf"
@@ -943,6 +951,7 @@ jobs:
         run: >
           dotnet printmark
           --project docs/requirements_report/printmark.yaml
+          --strict
           --meta version="$VERSION"
           --meta date="$(date +'%Y-%m-%d')"
           --output "docs/generated/TemplateDotNetTool Trace Matrix.pdf"
