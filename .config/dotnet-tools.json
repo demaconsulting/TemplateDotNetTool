@@ -9,74 +9,74 @@
       ]
     },
     "demaconsulting.printmark.tool": {
-      "version": "0.1.0",
+      "version": "0.1.8",
       "commands": [
         "printmark"
       ]
     },
     "demaconsulting.sarifmark": {
-      "version": "2.0.2",
+      "version": "2.0.3",
       "commands": [
         "sarifmark"
       ]
     },
     "demaconsulting.sonarmark": {
-      "version": "2.0.1",
+      "version": "2.0.3",
       "commands": [
         "sonarmark"
       ]
     },
     "demaconsulting.reqstream": {
-      "version": "2.0.1",
+      "version": "2.1.0",
       "commands": [
         "reqstream"
       ]
     },
     "demaconsulting.buildmark": {
-      "version": "2.0.1",
+      "version": "2.1.0",
       "commands": [
         "buildmark"
       ]
     },
     "demaconsulting.versionmark": {
-      "version": "2.0.1",
+      "version": "2.1.0",
       "commands": [
         "versionmark"
       ]
     },
     "demaconsulting.reviewmark": {
-      "version": "2.0.1",
+      "version": "2.1.0",
       "commands": [
         "reviewmark"
       ]
     },
     "demaconsulting.fileassert": {
-      "version": "0.7.0",
+      "version": "0.7.1",
       "commands": [
         "fileassert"
       ]
     },
     "demaconsulting.sbommark.tool": {
-      "version": "0.2.0",
+      "version": "0.3.0",
       "commands": [
         "sbommark"
       ]
     },
     "demaconsulting.sysml2tools.tool": {
-      "version": "0.3.0",
+      "version": "0.3.1",
       "commands": [
         "sysml2tools"
       ]
     },
     "demaconsulting.textlint.tool": {
-      "version": "0.1.1",
+      "version": "0.2.0",
       "commands": [
         "textlint"
       ],
       "rollForward": false
     },
     "demaconsulting.lintmark": {
-      "version": "0.1.2",
+      "version": "0.2.0",
       "commands": [
         "lintmark"
       ],
@@ -90,9 +90,16 @@
       "rollForward": false
     },
     "demaconsulting.canvasnet.tool": {
-      "version": "0.3.0",
+      "version": "0.4.2",
       "commands": [
         "canvasnet"
+      ],
+      "rollForward": false
+    },
+    "demaconsulting.docdown.tool": {
+      "version": "0.4.2",
+      "commands": [
+        "docdown"
       ],
       "rollForward": false
     }

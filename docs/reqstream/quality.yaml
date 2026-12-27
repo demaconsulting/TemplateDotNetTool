@@ -101,8 +101,8 @@ sections:
         tags: [quality]
         justification: |
           Consumers of the tool package depend on its software bill of materials to inventory the
-          components it ships. SbomMark generates the SBOMs during packing and verifies and checks
-          them in CI. This grouping requirement links the SbomMark OTS requirement to the quality
+          components it ships. SbomMark generates the SBOMs during packing, verifies and checks
+          them in CI, and extracts them as release assets. This grouping requirement links the SbomMark OTS requirement to the quality
           root so it participates in orphan detection without being falsely reported as
           disconnected from tool functionality.
         children:

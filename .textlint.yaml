@@ -55,6 +55,7 @@ words:
   - ncipollo
   - nestings
   - netstandard
+  - newpage
   - nullglob
   - pdfa
   - printmark
@@ -68,6 +69,7 @@ words:
   - slnx
   - snupkg
   - sonarscanner
+  - templatedotnettool
   - templatetool
   - thirdparty
   - unidirectionality
