@@ -39,7 +39,9 @@ identity, derived from the package name and version, would be shared by the diff
 operating systems and by every rebuild of a version; a repository derived from this template changes the base
 URI to its own repository. The project lists the reviewed license
 conclusions (`SbomMarkConclude`) of the third-party packages it ships, so that each of them carries a concluded
-license in the SBOM; a repository derived from this template adds one item for each package it adds. A stale
+license in the SBOM; each item has the `Declared` license as its guard and no `Version`, so a routine update needs no
+edit and a package that stops declaring that license raises `SBM3049`, which forces a new review; a repository
+derived from this template adds one item for each package it adds. A stale
 review (`SBM3046`, `SBM3049`) is a warning that does not fail the pack. The tool is multi-targeted,
 so the package ships one runtime folder
 per target framework, and every shipped binary is recorded under the component that brought it. The
